@@ -75,6 +75,17 @@ create table if not exists public.services (
   updated_at  timestamptz not null default now()
 );
 
+create table if not exists public.offers (
+  id         uuid primary key default gen_random_uuid(),
+  title      text not null,
+  image_url  text not null default '',
+  model      text not null default '',
+  sort_order integer not null default 0,
+  is_active  boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.enquiries (
   id             bigint generated always as identity primary key,
   created_at     timestamptz not null default now(),
@@ -123,7 +134,7 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['settings','models','outlets','faqs','services'] loop
+  foreach t in array array['settings','models','outlets','faqs','services','offers'] loop
     execute format('drop trigger if exists %I_touch on public.%I', t, t);
     execute format('create trigger %I_touch before update on public.%I for each row execute function public.touch_updated_at()', t, t);
   end loop;
@@ -142,6 +153,7 @@ alter table public.models    enable row level security;
 alter table public.outlets   enable row level security;
 alter table public.faqs      enable row level security;
 alter table public.services  enable row level security;
+alter table public.offers    enable row level security;
 alter table public.enquiries enable row level security;
 
 -- admins
@@ -160,7 +172,7 @@ create policy "settings admin write" on public.settings for all to authenticated
 do $$
 declare t text;
 begin
-  foreach t in array array['models','outlets','faqs','services'] loop
+  foreach t in array array['models','outlets','faqs','services','offers'] loop
     execute format('drop policy if exists "%s public read" on public.%I', t, t);
     execute format('drop policy if exists "%s admin write" on public.%I', t, t);
     execute format('create policy "%s public read" on public.%I for select to anon, authenticated using (is_active or public.is_admin())', t, t);
@@ -184,7 +196,7 @@ create policy "enquiries admin" on public.enquiries for all to authenticated
 
 -- table privileges
 grant usage on schema public to anon, authenticated;
-grant select on public.settings, public.models, public.outlets, public.faqs, public.services to anon, authenticated;
+grant select on public.settings, public.models, public.outlets, public.faqs, public.services, public.offers to anon, authenticated;
 grant insert on public.enquiries to anon, authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to anon, authenticated;
@@ -262,7 +274,7 @@ select * from (values
   ('S1 Pro+',     'scooter', true,  'Our most powerful scooter yet',          '2,870', '1,49,999', '/assets/models/s1-pro-plus.jpg',     10, true),
   ('S1 Pro',      'scooter', true,  'Pure Power. Peak Performance',           '2,237', '1,30,999', '/assets/models/s1-pro.jpg',          20, true),
   ('S1 X+',       'scooter', true,  'Scooter for every Indian',               '1,831', '1,21,999', '/assets/models/s1-x-plus.jpg',       30, true),
-  ('S1 X',        'scooter', true,  'Upgrade to electric with style',         '1,584', '80,999',   '/assets/models/s1-x.jpg',            40, true),
+  ('S1 X',        'scooter', true,  'Upgrade to electric with style',         '1,584', '79,999',   '/assets/models/s1-x.jpg',            40, true),
   ('S1 Z',        'scooter', false, 'Zyada in every aspect',                  '',      '79,999',   '/assets/models/s1-z.jpg',            50, true),
   ('Roadster X',  'bike',    false, 'Upgrade to electric with style',         '',      '95,280',   '/assets/models/roadster-x.jpg',      60, true),
   ('Roadster X+', 'bike',    false, 'India''s ultimate electric upgrade',     '',      '1,23,999', '/assets/models/roadster-x-plus.jpg', 70, false)
@@ -306,6 +318,15 @@ select * from (values
   ('Home charging setup', 'We explain charging, the Ola app and every riding mode on delivery day.', 'charging', 60)
 ) v(title, description, icon, sort_order)
 where not exists (select 1 from public.services);
+
+insert into public.offers (title, image_url, model, sort_order)
+select * from (values
+  ('Ola S1 X – Ride Electric This Winter', '/assets/offers/winter-s1x.jpg', 'S1 X', 10),
+  ('Ride Smarter This Winter – Ola Electric App', '/assets/offers/winter-app.jpg', '', 20),
+  ('Ola S1 – Make Every Ride a Winter Escape', '/assets/offers/s1-winter-escape.jpg', '', 30),
+  ('Start the Ola Experience with Zyada', '/assets/offers/zyada.jpg', 'S1 Z', 40)
+) v(title, image_url, model, sort_order)
+where not exists (select 1 from public.offers);
 
 -- ---------------------------------------------------------------------
 -- FIRST ADMIN: replace the email below with your own login email,

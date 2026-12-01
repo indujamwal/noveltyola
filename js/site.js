@@ -41,7 +41,9 @@
   function renderContact() {
     const b = C.settings.business;
     $("addr").textContent = b.address || "";
-    $("tel").innerHTML = b.phone_display ? `<a href="${telHref(b.phone || b.phone_display)}">${esc(b.phone_display)}</a>` : "";
+    const waD = digits(b.whatsapp).slice(-10), phD = digits(b.phone || b.phone_display).slice(-10);
+    $("tel").innerHTML = (b.phone_display ? `<a href="${telHref(b.phone || b.phone_display)}">${esc(b.phone_display)}</a>` : "") +
+      (waD && waD !== phD ? `<br>WhatsApp: <a href="https://wa.me/${esc(digits(b.whatsapp))}" target="_blank" rel="noopener">${esc(fmtPhone(waD))}</a>` : "");
     $("ftel").textContent = b.phone_display || "";
     $("onums").innerHTML = String(b.outlet_numbers || "").split("\n").filter(Boolean).map((line) => {
       const m = line.match(/^(.*?:\s*)?([\d\s+]{10,})\s*$/);
@@ -154,8 +156,44 @@
     }
   }
 
+  /* offers slider */
+  let ofTimer = null, ofIdx = 0;
+  function renderOffers() {
+    const list = (C.offers || []).filter((o) => o && o.image_url);
+    $("offers").hidden = !list.length;
+    $("ofTrack").innerHTML = list.map((o, i) => `
+      <button type="button" class="of-card" data-of="${i}" aria-label="${esc(o.title || "Offer")} – enquire now">
+        <img src="${esc(o.image_url)}" alt="${esc(o.title || "Novelty Ola offer")}" loading="${i < 3 ? "eager" : "lazy"}" width="1080" height="1080">
+        <span class="of-cta"><span>Enquire about this offer →</span></span>
+      </button>`).join("");
+    $("ofDots").innerHTML = list.length > 1 ? list.map((o, i) => `<button type="button" data-d="${i}" aria-label="Offer ${i + 1}" aria-current="${i === 0}"></button>`).join("") : "";
+    ofIdx = 0; ofAuto();
+  }
+  function ofCards() { return [...$("ofTrack").children]; }
+  function ofGo(i) {
+    const cards = ofCards(); if (!cards.length) return;
+    ofIdx = (i + cards.length) % cards.length;
+    $("ofTrack").scrollTo({ left: cards[ofIdx].offsetLeft - cards[0].offsetLeft, behavior: "smooth" });
+  }
+  function ofSync() {
+    const cards = ofCards(), tr = $("ofTrack"); if (!cards.length) return;
+    const x = tr.scrollLeft; let best = 0, d = Infinity;
+    cards.forEach((c, k) => { const dd = Math.abs(c.offsetLeft - cards[0].offsetLeft - x); if (dd < d) { d = dd; best = k; } });
+    ofIdx = best;
+    $("ofDots").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === best));
+  }
+  function ofAuto() {
+    clearInterval(ofTimer);
+    if (ofCards().length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      ofTimer = setInterval(() => {
+        const tr = $("ofTrack"), atEnd = tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 4;
+        ofGo(atEnd ? 0 : ofIdx + 1);
+      }, 4500);
+    }
+  }
+
   function renderAll() {
-    renderText(); renderContact(); renderModels(); renderOutlets(); renderServices(); renderFaqs(); renderHero(); renderPopupText(); startCountdown();
+    renderText(); renderContact(); renderModels(); renderOffers(); renderOutlets(); renderServices(); renderFaqs(); renderHero(); renderPopupText(); startCountdown();
   }
 
   /* ---------- countdown ---------- */
@@ -190,6 +228,7 @@
       if (st.error || md.error || ou.error || fq.error || sv.error) throw (st.error || md.error || ou.error || fq.error || sv.error);
       (st.data || []).forEach((r) => { if (r && r.key && r.value && typeof r.value === "object") C.settings[r.key] = Object.assign({}, D.settings[r.key] || {}, r.value); });
       C.models = md.data; C.outlets = ou.data; C.faqs = fq.data; C.services = sv.data;
+      try { const of = await q("offers"); if (!of.error && of.data && of.data.length) C.offers = of.data; } catch (e2) {}
       return true;
     } catch (e) {
       console.warn("Using built-in content:", e && e.message ? e.message : e);
@@ -229,6 +268,17 @@
 
   /* ---------- static wiring (runs once) ---------- */
   function wire() {
+    $("ofTrack").addEventListener("click", (e) => {
+      const c = e.target.closest("[data-of]"); if (!c) return;
+      const o = (C.offers || []).filter((x) => x && x.image_url)[+c.dataset.of] || {};
+      openEnquiry(o.model || "");
+    });
+    $("ofDots").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (b) { ofGo(+b.dataset.d); ofAuto(); } });
+    $("ofPrev").addEventListener("click", () => { ofGo(ofIdx - 1); ofAuto(); });
+    $("ofNext").addEventListener("click", () => { ofGo(ofIdx + 1); ofAuto(); });
+    let ofScrollT; $("ofTrack").addEventListener("scroll", () => { clearTimeout(ofScrollT); ofScrollT = setTimeout(ofSync, 80); }, { passive: true });
+    ["pointerenter", "focusin", "touchstart"].forEach((ev) => $("ofTrack").addEventListener(ev, () => clearInterval(ofTimer), { passive: true }));
+    ["pointerleave", "focusout"].forEach((ev) => $("ofTrack").addEventListener(ev, ofAuto));
     $("mtabs").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-f]"); if (!b) return;
       mfilter = b.dataset.f;
@@ -273,6 +323,8 @@
       const text = `Enquiry – Novelty Ola\nName: ${name}\nMobile: ${phone}\nOutlet: ${$("outlet").value}\nInterest: ${$("interest").value}\nModel: ${$("model").value}\nDate: ${$("date").value || "Any"}\n${$("msg").value.trim()}`;
       try {
         await sendEnquiry(form, "Contact form");
+        try { sessionStorage.setItem("nolaDone", "1"); } catch (er2) {}
+        clearTimeout(reopenTimer);
         ok.innerHTML = `Thank you, ${esc(name)}. We've received your enquiry and the Novelty Ola team at ${esc($("outlet").value)} will call you shortly.`;
         form.reset(); renderModels(); renderOutlets();
       } catch (err) {
@@ -309,6 +361,21 @@
     modal.hidden = true; document.body.classList.remove("lock");
     if (!$("enqForm")) { body.innerHTML = formHTML; bindPopupForm(); }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+    scheduleReopen();
+  }
+
+  /* Re-open the popup every few minutes until the visitor sends an enquiry */
+  let reopenTimer = null;
+  const hasSubmitted = () => { try { return sessionStorage.getItem("nolaDone") === "1"; } catch (e) { return false; } };
+  function scheduleReopen() {
+    clearTimeout(reopenTimer);
+    const h = C.settings.hero;
+    const mins = Number(h.popup_repeat_minutes);
+    if (h.popup_auto_open === false || !(mins > 0) || hasSubmitted()) return;
+    reopenTimer = setTimeout(() => {
+      const busy = document.activeElement && document.activeElement.closest("#form, #enq");
+      if (modal.hidden && !busy && !hasSubmitted()) openEnquiry(); else scheduleReopen();
+    }, mins * 60 * 1000);
   }
   async function sendPopup(e) {
     e.preventDefault();
@@ -323,6 +390,8 @@
     const btn = e.target.querySelector(".go"); btn.disabled = true; btn.textContent = "Sending…";
     try {
       await sendEnquiry(e.target, "Popup");
+      try { sessionStorage.setItem("nolaDone", "1"); } catch (er2) {}
+      clearTimeout(reopenTimer);
       body.innerHTML = `<div class="done"><div class="tick">✓</div><h2 id="enqTitle">Thank you, ${esc(name)}</h2><p class="sub">We've received your enquiry. The Novelty Ola team will call you shortly on ${esc(phone)}.</p><a class="btn btn-ghost go" href="${wa}" target="_blank" rel="noopener">Chat with us on WhatsApp</a></div>`;
     } catch (er) {
       btn.disabled = false; btn.textContent = "I am Interested";
@@ -381,7 +450,8 @@
   loadRemote().then((ok) => {
     if (ok) renderAll();
     const h = C.settings.hero;
-    if (seen || h.popup_auto_open === false) return;
+    if (h.popup_auto_open === false) return;
+    if (seen) { scheduleReopen(); return; }
     const wait = Math.max(0, (Number(h.popup_delay_seconds) || 2.5) * 1000 - (Date.now() - started));
     setTimeout(() => {
       if (!(document.activeElement && document.activeElement.closest("#form"))) openEnquiry();

@@ -78,6 +78,23 @@
       ],
       blank: { title: "", description: "", icon: "service", is_active: true }
     },
+    offers: {
+      table: "offers", title: "Offer posters", one: "poster",
+      intro: "Posters in the “Latest offers” slider. Square images (1080 × 1080) look best. Untick “Live on website” to hide an old offer.",
+      columns: [
+        { label: "", render: (r) => r.image_url ? `<img class="thumb" src="${esc(r.image_url)}" alt="">` : `<span class="thumb"></span>` },
+        { label: "Poster", render: (r) => `<b>${esc(r.title)}</b>${r.model ? `<span class="sub">Opens enquiry for Ola ${esc(r.model)}</span>` : ""}` },
+        { label: "Status", render: (r) => r.is_active ? '<span class="tag on">Live</span>' : '<span class="tag off">Hidden</span>' }
+      ],
+      fields: [
+        { name: "title", label: "Title (for Google and screen readers)", type: "text", required: true, full: true },
+        { name: "image_url", label: "Poster image", type: "image", full: true, folder: "offers" },
+        { name: "model", label: "Model to pre-select in the enquiry (optional)", type: "text", help: "e.g. S1 X — leave empty for a general offer" },
+        { name: "is_active", label: "Live on website", type: "check" },
+        { name: "sort_order", label: "Position", type: "number" }
+      ],
+      blank: { title: "", image_url: "", model: "", is_active: true }
+    },
     faqs: {
       table: "faqs", title: "FAQs", one: "question",
       intro: "Questions and answers in the FAQ section.",
@@ -126,7 +143,8 @@
           { name: "popup_title", label: "Popup heading", type: "text", full: true },
           { name: "popup_sub", label: "Popup text", type: "textarea", full: true },
           { name: "popup_auto_open", label: "Open the popup automatically for new visitors", type: "check", full: true },
-          { name: "popup_delay_seconds", label: "Seconds before it opens", type: "number" }
+          { name: "popup_delay_seconds", label: "Seconds before it opens", type: "number" },
+          { name: "popup_repeat_minutes", label: "Show it again every … minutes", type: "number", help: "Until the visitor sends an enquiry. 0 = only once." }
         ] }
       ]
     },
@@ -177,6 +195,7 @@
     outlets: { title: LISTS.outlets.title, render: () => viewList("outlets") },
     services: { title: LISTS.services.title, render: () => viewList("services") },
     faqs: { title: LISTS.faqs.title, render: () => viewList("faqs") },
+    offers: { title: LISTS.offers.title, render: () => viewList("offers") },
     business: { title: SETTINGS.business.title, render: () => viewSettings("business") },
     settings: { title: SETTINGS.settings.title, render: () => viewSettings("settings") },
     admins: { title: "Admin users", render: viewAdmins }

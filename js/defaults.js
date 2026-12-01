@@ -25,10 +25,11 @@ window.NOVELTY_DEFAULTS = {
       popup_title: "New Year offers on your new Ola",
       popup_sub: "Share your details and our team will call you with the best price, EMI and exchange offer.",
       popup_auto_open: true,
-      popup_delay_seconds: 2.5
+      popup_delay_seconds: 2.5,
+      popup_repeat_minutes: 2
     },
     business: {
-      phone_display: "+91 7665004458",
+      phone_display: "+91 76650 04458",
       phone: "917665004458",
       whatsapp: "919876504546",
       address: "Batala Road, Opposite Bank of India, Vijay Nagar, Opposite Pillar No. 20, Amritsar, Punjab 143001",
@@ -53,10 +54,16 @@ window.NOVELTY_DEFAULTS = {
     { name: "S1 Pro+",     type: "scooter", is_gen3: true,  tagline: "Our most powerful scooter yet",      emi: "2,870", price: "1,49,999", image_url: "/assets/models/s1-pro-plus.jpg",     show_in_hero: true },
     { name: "S1 Pro",      type: "scooter", is_gen3: true,  tagline: "Pure Power. Peak Performance",       emi: "2,237", price: "1,30,999", image_url: "/assets/models/s1-pro.jpg",          show_in_hero: true },
     { name: "S1 X+",       type: "scooter", is_gen3: true,  tagline: "Scooter for every Indian",           emi: "1,831", price: "1,21,999", image_url: "/assets/models/s1-x-plus.jpg",       show_in_hero: true },
-    { name: "S1 X",        type: "scooter", is_gen3: true,  tagline: "Upgrade to electric with style",     emi: "1,584", price: "80,999",   image_url: "/assets/models/s1-x.jpg",            show_in_hero: true },
+    { name: "S1 X",        type: "scooter", is_gen3: true,  tagline: "Upgrade to electric with style",     emi: "1,584", price: "79,999",   image_url: "/assets/models/s1-x.jpg",            show_in_hero: true },
     { name: "S1 Z",        type: "scooter", is_gen3: false, tagline: "Zyada in every aspect",              emi: "",      price: "79,999",   image_url: "/assets/models/s1-z.jpg",            show_in_hero: true },
     { name: "Roadster X",  type: "bike",    is_gen3: false, tagline: "Upgrade to electric with style",     emi: "",      price: "95,280",   image_url: "/assets/models/roadster-x.jpg",      show_in_hero: true },
     { name: "Roadster X+", type: "bike",    is_gen3: false, tagline: "India's ultimate electric upgrade",  emi: "",      price: "1,23,999", image_url: "/assets/models/roadster-x-plus.jpg", show_in_hero: false }
+  ],
+  offers: [
+    { title: "Ola S1 X – Ride Electric This Winter", image_url: "/assets/offers/winter-s1x.jpg", model: "S1 X" },
+    { title: "Ride Smarter This Winter – Ola Electric App", image_url: "/assets/offers/winter-app.jpg", model: "" },
+    { title: "Ola S1 – Make Every Ride a Winter Escape", image_url: "/assets/offers/s1-winter-escape.jpg", model: "" },
+    { title: "Start the Ola Experience with Zyada", image_url: "/assets/offers/zyada.jpg", model: "S1 Z" }
   ],
   outlets: [
     { city: "Amritsar",   area: "Flagship showroom · Batala Road, Vijay Nagar", phone: "7665004458", is_flagship: true },
