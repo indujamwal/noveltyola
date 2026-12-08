@@ -325,3 +325,22 @@ body.lock{overflow:hidden}
 .of-dots button[aria-current="true"]{width:26px;background:var(--ola-deep)}
 @media (max-width:900px){.of-track{grid-auto-columns:calc((100% - 20px) / 2)}}
 @media (max-width:560px){.of-track{grid-auto-columns:86%}.of-nav{display:none}.of-card{background:var(--card);border:1px solid var(--line)}.of-card .of-cta{position:static;opacity:1;transform:none;padding:12px}.of-card .of-cta span{width:100%;text-align:center}}
+
+.legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.legal a:hover{color:var(--ola-deep)}
+
+/* privacy policy (opens from footer) */
+.pp-inline{scroll-margin-top:76px;border-top:1px solid var(--line);background:var(--mist);padding-block:56px}
+.pp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.pp-head h2{margin-top:10px}
+.pp-date{font-size:13px;color:var(--muted);margin-top:8px}
+.pp-inline .pp-body{max-width:75ch}
+.pp-body section{padding:0 0 20px}
+.pp-body h2{font-family:var(--body);font-size:18px;font-weight:800;letter-spacing:0;margin:0 0 8px}
+.pp-body p,.pp-body li{font-size:15px;line-height:1.7;color:var(--ink)}
+.pp-body p+p{margin-top:8px}
+.pp-body ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
+.pp-body .lead-in{color:var(--muted);margin-bottom:22px}
+.pp-card{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:4px}
+.pp-card a{color:var(--ola-deep);font-weight:700;text-decoration:none}
+.pp-copy{margin-top:10px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
