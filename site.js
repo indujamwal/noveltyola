@@ -62,9 +62,9 @@
     const list = C.models.filter((m) => mfilter === "all" || m.type === mfilter);
     $("mgrid").innerHTML = list.map((m) => `
       <article class="mc">
-        <a class="pic" href="#/model/${slugOf(m.name)}" aria-label="Ola ${esc(m.name)} details">${modelArt(m)}<span class="pic-cta">View variants &amp; specs →</span></a>
+        <button type="button" class="pic" data-qv="${slugOf(m.name)}" aria-label="Quick view: Ola ${esc(m.name)}">${modelArt(m)}<span class="pic-cta">Quick view →</span></button>
         <div class="bd">
-          <h3><a class="mlink" href="#/model/${slugOf(m.name)}">Ola <b>${esc(m.name)}</b></a>${m.is_gen3 ? "<em>3<sup>rd</sup> Gen</em>" : ""}</h3>
+          <h3><button type="button" class="mlink" data-qv="${slugOf(m.name)}">Ola <b>${esc(m.name)}</b></button>${m.is_gen3 ? "<em>3<sup>rd</sup> Gen</em>" : ""}</h3>
           <p class="tag">${esc(m.tagline)}</p>
           <div class="pr">
             ${m.price ? `<p class="k">Starting at</p>
@@ -136,7 +136,7 @@
     heroAuto();
   }
   function setNowShow(m) {
-    $("nowshow").innerHTML = m ? `<b>Ola ${esc(m.name)}</b><span>${m.price ? `Starting at <strong>₹${esc(m.price)}</strong>` : "Price on request"}${m.emi ? ` <em>or ₹${esc(m.emi)}/month</em>` : ""}</span><a class="nlink" href="#/model/${slugOf(m.name)}">View variants &amp; specs →</a>` : "";
+    $("nowshow").innerHTML = m ? `<b>Ola ${esc(m.name)}</b><span>${m.price ? `Starting at <strong>₹${esc(m.price)}</strong>` : "Price on request"}${m.emi ? ` <em>or ₹${esc(m.emi)}/month</em>` : ""}</span><button type="button" class="nlink" data-qv="${slugOf(m.name)}">Quick view →</button>` : "";
     if ($("heroName")) $("heroName").textContent = m ? m.name : "";
   }
   function heroShow(i) {
@@ -261,7 +261,7 @@
     $("ogrid").addEventListener("click", (e) => { const b = e.target.closest("button[data-o]"); if (b) enquire({ outlet: b.dataset.o }); });
     $("thumbs").addEventListener("click", (e) => { const b = e.target.closest("button[data-h]"); if (b) { heroShow(+b.dataset.h); heroAuto(); } });
     $("nyOffer").addEventListener("click", () => openEnquiry());
-    $("heroArt").addEventListener("click", () => { const m = heroList[heroIdx]; if (m) location.hash = "#/model/" + slugOf(m.name); });
+    $("heroArt").addEventListener("click", () => { const m = heroList[heroIdx]; if (m) quickView(slugOf(m.name)); });
     document.querySelectorAll("a[data-interest]").forEach((a) => a.addEventListener("click", () => { $("interest").value = a.dataset.interest; }));
 
     $("burger").addEventListener("click", () => { const open = $("mnav").hidden; $("mnav").hidden = !open; $("burger").setAttribute("aria-expanded", open); });
@@ -449,7 +449,7 @@
       return;
     }
     const page = m[1] || "home";
-    if (page === "model") { if (!renderModelPage(m[2])) { location.hash = "#/models"; return; } setView("model:" + m[2], soft); return; }
+    if (page === "model") { setView("models", soft); if (!soft) quickView(m[2]); return; }
     if (!PAGES[page]) { setView("home"); return; }
     setView(page, soft);
   }
@@ -458,94 +458,59 @@
     document.body.dataset.view = page;
     if (page === "home") {
       allSections().forEach((el) => { el.hidden = el.id === "pageHead" || el.id === "modelPage"; });
-    } else if (page === "model") {
-      showOnly(["modelPage", "contact"]);
     } else {
       const P = PAGES[page];
       showOnly(["pageHead", ...P.ids, "contact"]);
       $("phCrumb").textContent = P.crumb; $("phEyebrow").textContent = P.eyebrow; $("phSub").textContent = P.sub;
       $("phTitle").textContent = P.title || `${C.settings.business.outlets_count || 17} outlets in ${C.settings.business.cities_count || 11} cities`;
     }
-    document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === (page === "model" ? "models" : page)));
+    document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === page));
     if (!soft && v !== lastView) window.scrollTo(0, 0);
     lastView = v;
   }
-  const FICON = {
-    motor: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>',
-    brake: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4a8 8 0 0 1 7 4"/></svg>',
-    display: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
-    modes: '<svg viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.5"/></svg>',
-    key: '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
-    boot: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
-    shield: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
-    battery: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M11 9l-2 3h4l-2 3"/></svg>',
-    app: '<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>',
-    colours: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 4 0 5-2a9 9 0 0 0-7-11z"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7" r="1.2"/><circle cx="16" cy="10" r="1.2"/></svg>',
-    cruise: '<svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>',
-    gps: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
-    ota: '<svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9"/><path d="M12 12v8M9 17l3 3 3-3"/></svg>',
-    park: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>',
-    charge: '<svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>'
-  };
-  function countUp() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    document.querySelectorAll("#mpStats b[data-count]").forEach((el) => {
-      const raw = el.dataset.count, n = parseFloat(raw), dec = (raw.split(".")[1] || "").length, plus = raw.endsWith("+") ? "+" : "";
-      if (isNaN(n)) return;
-      const t0 = performance.now(), dur = 1100;
-      (function step(t) { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        el.textContent = (n * e).toFixed(dec) + (k === 1 ? plus : ""); if (k < 1) requestAnimationFrame(step); })(t0);
-    });
-  }
-  document.addEventListener("click", (e) => { const b = e.target.closest("[data-scroll]"); if (b) { const t = $(b.dataset.scroll); if (t) t.scrollIntoView({ behavior: "smooth" }); } });
-  function renderModelPage(slug) {
+  /* ---------- model quick view (brief summary + details) ---------- */
+  let qvSlug = "", qvLast = null;
+  function quickView(slug, refresh) {
     const m = C.models.find((x) => slugOf(x.name) === slug);
-    if (!m) return false;
-    const key = modelKey(m.name), vars = ((C.variants || {})[key] || []).slice().sort((a, b) => (a.price || 9e9) - (b.price || 9e9));
-    $("mpCrumb").textContent = "Ola " + m.name;
-    $("mpType").textContent = (m.type === "bike" ? "Electric motorcycle" : "Electric scooter") + (m.is_gen3 ? " · 3rd Gen" : "");
-    $("mpName").innerHTML = `Ola <span>${esc(m.name)}</span>`;
-    $("mpTag").textContent = m.tagline || "";
-    $("mpImg").innerHTML = m.image_url ? `<img class="photo" src="${esc(m.image_url)}" data-fb="${esc(m.fallback_url || "")}" alt="Ola ${esc(m.name)}">` : "";
-    $("mpPrice").innerHTML = m.price
-      ? `<span class="k">Starting at</span><b>₹${esc(m.price)}</b><span class="k">ex-showroom${m.emi ? ` · or ₹${esc(m.emi)}/month` : ""}</span>`
-      : `<span class="k">Price</span><b>On request</b>`;
-    const bats = vars.filter((v) => v.kwh).map((v) => v.kwh + " kWh");
-    $("mpBats").innerHTML = bats.length ? `<span class="k">Battery options</span>${bats.map((b) => `<span class="chip">⚡ ${esc(b)}</span>`).join("")}` : "";
-    const A = (C.about || {})[key] || {};
-    $("mpStats").innerHTML = (A.stats || []).map(([n, u, l]) => `<div><b data-count="${esc(n)}">${esc(n)}</b>${u ? `<small>${esc(u)}</small>` : ""}<span>${esc(l)}</span></div>`).join("");
-    $("mpStats").hidden = !(A.stats || []).length;
-    $("mpAboutTitle").textContent = `About the Ola ${m.name}`;
-    $("mpIntro").textContent = A.intro || m.tagline || "";
-    $("mpFeats").innerHTML = (A.features || []).map(([ic, t, d], i) => `<article class="ft" style="--i:${i}"><span class="fi" aria-hidden="true">${FICON[ic] || FICON.shield}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join("");
-    $("mpFeats").hidden = !(A.features || []).length;
-    $("mpBarName").textContent = "Ola " + m.name;
-    $("mpBarPrice").textContent = m.price ? "From ₹" + m.price : "Price on request";
-    $("mpBarBook").onclick = () => openEnquiry(m.name);
-    countUp();
-    $("mpVarTitle").textContent = vars.length > 1 ? `${vars.length} variants of the Ola ${m.name}.` : `Ola ${m.name} variant.`;
-    const ROWS = [["range", "Range (IDC)"], ["speed", "Top speed"], ["power", "Peak power"], ["accel", "0–40 km/h"], ["charge", "Charging 0–80%"]];
-    $("mpVars").innerHTML = vars.length ? vars.map((v, i) => {
+    if (!m) return;
+    qvSlug = slug;
+    const key = modelKey(m.name), A = (C.about || {})[key] || {};
+    const vars = ((C.variants || {})[key] || []).slice().sort((a, b) => (a.price || 9e9) - (b.price || 9e9));
+    $("qvImg").innerHTML = m.image_url ? `<img src="${esc(m.image_url)}" data-fb="${esc(m.fallback_url || "")}" alt="Ola ${esc(m.name)}">` : "";
+    $("qvType").textContent = (m.type === "bike" ? "Electric motorcycle" : "Electric scooter") + (m.is_gen3 ? " · 3rd Gen" : "");
+    $("qvName").textContent = "Ola " + m.name;
+    $("qvTag").textContent = m.tagline || "";
+    $("qvPrice").innerHTML = m.price
+      ? `<span>Starting at</span><b>₹${esc(m.price)}</b><span>ex-showroom${m.emi ? ` · or ₹${esc(m.emi)}/month` : ""}</span>`
+      : `<b>Price on request</b>`;
+    $("qvIntro").textContent = A.intro || m.tagline || "";
+    $("qvStats").innerHTML = (A.stats || []).map(([n, u, l]) => `<div><b>${esc(n)}<small>${esc(u)}</small></b><span>${esc(l)}</span></div>`).join("");
+    $("qvStats").hidden = !(A.stats || []).length;
+    $("qvVars").innerHTML = vars.length ? `<table><thead><tr><th>Battery</th><th>Range (IDC)</th><th>Top speed</th><th>Price</th></tr></thead><tbody>${vars.map((v) => {
       const sp = specFor(m, v);
-      const rows = ROWS.filter(([k]) => sp[k]).map(([k, l]) => `<div><dt>${l}</dt><dd>${esc(sp[k])}</dd></div>`).join("");
-      return `<article class="vc${i === 0 ? " first" : ""}">
-        <p class="vbat">${v.kwh ? `<span class="bolt" aria-hidden="true">⚡</span>${esc(String(v.kwh))} kWh battery` : esc(v.label || "Standard")}</p>
-        <h3>Ola ${esc(m.name)} <span>${esc(v.label || "")}</span></h3>
-        <p class="vprice">${v.price ? `${rupees(v.price)}<small>ex-showroom</small>` : `Price on request<small>Ask us for today's price</small>`}</p>
-        ${rows ? `<dl class="vspec">${rows}</dl>` : `<p class="vnone">Ask our team for full specifications of this variant.</p>`}
-        <button class="btn btn-ola" type="button" data-vbook="${esc(m.name)}">Book this variant</button>
-      </article>`;
-    }).join("") : `<p class="fine">Ask us about the variants and today's price of the Ola ${esc(m.name)}.</p>`;
-    $("mpOthers").innerHTML = C.models.filter((x) => x !== m).map((x) => `
-      <a class="mo" href="#/model/${slugOf(x.name)}"><span class="mo-pic">${x.image_url ? `<img src="${esc(x.image_url)}" data-fb="${esc(x.fallback_url || "")}" alt="" loading="lazy">` : ""}</span><span class="mo-t"><b>Ola ${esc(x.name)}</b><small>${x.price ? "From ₹" + esc(x.price) : "Price on request"}</small></span></a>`).join("");
-    $("mpBook").onclick = () => openEnquiry(m.name);
-    $("mpRide").onclick = () => enquire({ interest: "Book a test ride", model: m.name });
-    return true;
+      return `<tr><td><b>${v.kwh ? esc(String(v.kwh)) + " kWh" : esc(v.label || "Standard")}</b></td><td>${esc(sp.range || "–")}</td><td>${esc(sp.speed || "–")}</td><td class="p">${v.price ? rupees(v.price) : "On request"}</td></tr>`;
+    }).join("")}</tbody></table>` : `<p class="qnote">Ask us for variants and today's price.</p>`;
+    $("qvFeats").innerHTML = (A.features || []).map(([, t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("");
+    $("qvFeats").previousElementSibling.hidden = $("qvFeats").hidden = !(A.features || []).length;
+    $("qvBook").onclick = () => { closeQV(); openEnquiry(m.name); };
+    $("qvRide").onclick = () => { closeQV(); enquire({ interest: "Book a test ride", model: m.name }); };
+    if (refresh) return;
+    if ($("qv").hidden) { qvLast = document.activeElement; $("qv").hidden = false; document.body.classList.add("lock"); }
+    $("qv").querySelector(".qbox").scrollTop = 0;
+    setTimeout(() => $("qvClose").focus(), 50);
   }
-  addEventListener("hashchange", () => route());
+  function closeQV() {
+    if ($("qv").hidden) return;
+    $("qv").hidden = true; document.body.classList.remove("lock");
+    if (/^#\/model\//.test(location.hash)) history.replaceState(null, "", "#/models");
+    if (qvLast && qvLast.focus) qvLast.focus({ preventScroll: true });
+  }
   document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-vbook]"); if (b) openEnquiry(b.dataset.vbook);
+    const b = e.target.closest("[data-qv]"); if (b) { e.preventDefault(); quickView(b.dataset.qv); return; }
+    if (e.target === $("qv") || e.target.closest("#qvClose")) closeQV();
   });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("qv").hidden) closeQV(); });
+  addEventListener("hashchange", () => route());
 
   /* ---------- live prices from the OLA Master Sheet (Price List, column E) ---------- */
   const modelKey = (n) => String(n || "").toLowerCase().replace(/^ola\s+/, "").replace(/\s*plus\b/g, "+").replace(/\s+/g, " ").trim();
@@ -565,7 +530,7 @@
         Object.keys(data.variants).forEach((k) => { if (Array.isArray(data.variants[k]) && data.variants[k].length) C.variants[k] = data.variants[k]; });
         changed = true;
       }
-      if (changed) { renderModels(); renderHero(); route(true); }
+      if (changed) { renderModels(); renderHero(); if (!$("qv").hidden && qvSlug) quickView(qvSlug, true); }
     } catch (e) { /* keep the prices already on the page */ }
   }
 
