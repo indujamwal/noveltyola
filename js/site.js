@@ -52,6 +52,7 @@
     $("onums").parentElement.hidden = !b.outlet_numbers;
   }
 
+  const slugOf = (n) => String(n || "").toLowerCase().replace(/\+/g, "-plus").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const modelArt = (m) => m.image_url
     ? `<img src="${esc(m.image_url)}" data-fb="${esc(m.fallback_url || "")}" alt="Ola ${esc(m.name)}" loading="lazy">`
     : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">${ICONS.testride}</svg>`;
@@ -61,9 +62,9 @@
     const list = C.models.filter((m) => mfilter === "all" || m.type === mfilter);
     $("mgrid").innerHTML = list.map((m) => `
       <article class="mc">
-        <div class="pic">${modelArt(m)}</div>
+        <a class="pic" href="#/model/${slugOf(m.name)}" aria-label="Ola ${esc(m.name)} details">${modelArt(m)}<span class="pic-cta">View variants &amp; specs →</span></a>
         <div class="bd">
-          <h3>Ola <b>${esc(m.name)}</b>${m.is_gen3 ? "<em>3<sup>rd</sup> Gen</em>" : ""}</h3>
+          <h3><a class="mlink" href="#/model/${slugOf(m.name)}">Ola <b>${esc(m.name)}</b></a>${m.is_gen3 ? "<em>3<sup>rd</sup> Gen</em>" : ""}</h3>
           <p class="tag">${esc(m.tagline)}</p>
           <div class="pr">
             ${m.price ? `<p class="k">Starting at</p>
@@ -87,15 +88,24 @@
     const cities = C.outlets.map((o) => o.city);
     const ul = () => `<ul>${cities.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`;
     $("ribbon").innerHTML = ul() + ul().replace("<ul>", '<ul aria-hidden="true">');
-    $("ogrid").innerHTML = C.outlets.map((o) => `
+    const hours = C.settings.business.hours || "";
+    $("ogrid").innerHTML = C.outlets.map((o) => {
+      const map = o.map_url || (o.address ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Novelty Ola, " + o.address) : "");
+      return `
       <article class="oc${o.is_flagship ? " flag" : ""}">
+        <p class="opin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${o.is_flagship ? "Flagship showroom" : "Novelty Ola outlet"}</p>
         <h3>${esc(o.city)}</h3>
-        <p>${esc(o.area || (o.is_flagship ? "Flagship showroom" : "Sales & test rides"))}</p>
-        ${o.address ? `<p>${esc(o.address)}</p>` : ""}
-        ${o.phone ? `<a class="otel" href="${telHref(o.phone)}">Call ${esc(fmtPhone(o.phone))}</a>` : ""}
+        ${o.area && !o.address ? `<p class="oarea">${esc(o.area)}</p>` : ""}
+        ${o.address ? `<p class="oaddr">${esc(o.address)}</p>` : `<p class="oaddr muted">Call us for the exact outlet address.</p>`}
+        ${hours ? `<p class="ohrs">Open ${esc(hours)}</p>` : ""}
+        <div class="oacts">
+          ${o.phone ? `<a class="otel" href="${telHref(o.phone)}">Call ${esc(fmtPhone(o.phone))}</a>` : ""}
+          ${map ? `<a class="omap" href="${esc(map)}" target="_blank" rel="noopener">Get directions ↗</a>` : ""}
+        </div>
         <button type="button" data-o="${esc(o.city)}">Enquire here →</button>
-      </article>`).join("");
-    $("fout").innerHTML = C.outlets.slice(0, 6).map((o) => `<li>${esc(o.city)}</li>`).join("") + '<li><a href="#outlets">All outlets →</a></li>';
+      </article>`;
+    }).join("");
+    $("fout").innerHTML = C.outlets.slice(0, 6).map((o) => `<li>${esc(o.city)}</li>`).join("") + '<li><a href="#/locations">All locations →</a></li>';
     const uniq = [...new Set(cities)];
     const keep = $("outlet").value;
     $("outlet").innerHTML = '<option value="">Select outlet</option>' + uniq.map((c) => `<option>${esc(c)}</option>`).join("");
@@ -121,19 +131,20 @@
     heroIdx = 0;
     const first = heroList[0];
     $("heroArt").innerHTML = first ? `<img class="photo" id="heroImg" src="${esc(first.image_url)}" data-fb="${esc(first.fallback_url || "")}" alt="Ola ${esc(first.name)}" fetchpriority="high">` : "";
-    $("thumbs").innerHTML = heroList.length > 1 ? heroList.map((m, i) => `<button type="button" data-h="${i}" aria-pressed="${i === 0}" aria-label="Show Ola ${esc(m.name)}"><img src="${esc(m.image_url)}" data-fb="${esc(m.fallback_url || "")}" alt=""></button>`).join("") : "";
+    $("thumbs").innerHTML = heroList.length > 1 ? heroList.map((m, i) => `<button type="button" data-h="${i}" aria-pressed="${i === 0}" aria-label="Show Ola ${esc(m.name)}">${esc(m.name)}</button>`).join("") : "";
     setNowShow(first);
     heroAuto();
   }
   function setNowShow(m) {
-    $("nowshow").innerHTML = m ? `<b>Ola ${esc(m.name)}</b> · starting at ₹${esc(m.emi ? m.emi + "/month" : m.price || "on request")}` : "";
+    $("nowshow").innerHTML = m ? `<b>Ola ${esc(m.name)}</b><span>${m.price ? `Starting at <strong>₹${esc(m.price)}</strong>` : "Price on request"}${m.emi ? ` <em>or ₹${esc(m.emi)}/month</em>` : ""}</span><a class="nlink" href="#/model/${slugOf(m.name)}">View variants &amp; specs →</a>` : "";
+    if ($("heroName")) $("heroName").textContent = m ? m.name : "";
   }
   function heroShow(i) {
     const m = heroList[i], img = $("heroImg");
     if (!m || !img) return;
     heroIdx = i;
-    img.style.opacity = 0;
-    setTimeout(() => { img.dataset.fb = m.fallback_url || ""; img.src = m.image_url; img.alt = "Ola " + m.name; img.style.opacity = 1; }, 200);
+    img.classList.add("out");
+    setTimeout(() => { img.dataset.fb = m.fallback_url || ""; img.src = m.image_url; img.alt = "Ola " + m.name; img.classList.remove("out"); }, 320);
     $("thumbs").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", k === i));
     setNowShow(m);
   }
@@ -250,6 +261,7 @@
     $("ogrid").addEventListener("click", (e) => { const b = e.target.closest("button[data-o]"); if (b) enquire({ outlet: b.dataset.o }); });
     $("thumbs").addEventListener("click", (e) => { const b = e.target.closest("button[data-h]"); if (b) { heroShow(+b.dataset.h); heroAuto(); } });
     $("nyOffer").addEventListener("click", () => openEnquiry());
+    $("heroArt").addEventListener("click", () => { const m = heroList[heroIdx]; if (m) location.hash = "#/model/" + slugOf(m.name); });
     document.querySelectorAll("a[data-interest]").forEach((a) => a.addEventListener("click", () => { $("interest").value = a.dataset.interest; }));
 
     $("burger").addEventListener("click", () => { const open = $("mnav").hidden; $("mnav").hidden = !open; $("burger").setAttribute("aria-expanded", open); });
@@ -372,39 +384,137 @@
 
   /* ---------- confetti + fireworks ---------- */
   function fireworks() {
+    /* slow rising electric sparks behind the home section */
     const cv = $("fw"), ctx = cv.getContext("2d"), hero = cv.parentElement;
-    const COLORS = ["#FFFFFF", "#FFF1B5", "#FFD25E", "#6FF0E0", "#7A1E5C", "#FFE0EC"];
-    let W = 0, H = 0, parts = [], conf = [], running = true, next = 0;
-    const mk = (y) => ({ x: Math.random() * W, y, w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, vy: 0.6 + Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.12, c: COLORS[(Math.random() * COLORS.length) | 0] });
+    const COLORS = ["#FFFFFF", "#FFE2B8", "#FFC14D", "#FF7A3D", "#FF4F8B", "#8FF5FF"];
+    let W = 0, H = 0, sparks = [], running = true;
+    const mk = (y) => ({ x: Math.random() * W, y, r: 0.8 + Math.random() * 2.2, vy: 0.25 + Math.random() * 0.7, sway: Math.random() * 6.28, a: 0.25 + Math.random() * 0.6, c: COLORS[(Math.random() * COLORS.length) | 0] });
     function size() {
       const dpr = Math.min(2, window.devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      conf = Array.from({ length: Math.min(110, Math.round((W * H) / 11000)) }, () => mk(Math.random() * H));
+      sparks = Array.from({ length: Math.min(90, Math.round((W * H) / 14000)) }, () => mk(Math.random() * H));
     }
-    function burst(x, y) { const c = COLORS[(Math.random() * COLORS.length) | 0], n = 50 + ((Math.random() * 30) | 0); for (let i = 0; i < n; i++) { const a = (Math.PI * 2 * i) / n, v = 1.6 + Math.random() * 2.6; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c }); } }
-    function drawConf(move) {
-      for (const p of conf) {
-        if (move) { p.y += p.vy; p.x += p.vx + Math.sin(p.y / 40) * 0.3; p.r += p.vr; if (p.y > H + 10) Object.assign(p, mk(-10)); }
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = 0.9; ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    function draw(move) {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of sparks) {
+        if (move) { p.y -= p.vy; p.sway += 0.02; p.x += Math.sin(p.sway) * 0.3; if (p.y < -10) Object.assign(p, mk(H + 10)); }
+        const fade = Math.min(1, p.y / (H * 0.35));
+        ctx.globalAlpha = p.a * Math.max(0, fade); ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
       }
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
     }
-    function frame(t) {
-      if (!running) return;
-      ctx.clearRect(0, 0, W, H); drawConf(true);
-      if (t > next) { burst(W * (0.5 + Math.random() * 0.45), H * (0.08 + Math.random() * 0.3)); next = t + 1100 + Math.random() * 1000; }
-      for (let i = parts.length - 1; i >= 0; i--) {
-        const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.035; p.vx *= 0.985; p.vy *= 0.985; p.life -= 0.013;
-        if (p.life <= 0) { parts.splice(i, 1); continue; }
-        ctx.globalAlpha = p.life; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 7); ctx.fill();
-      }
-      ctx.globalAlpha = 1; requestAnimationFrame(frame);
-    }
+    function frame() { if (!running) return; draw(true); requestAnimationFrame(frame); }
     size(); addEventListener("resize", size);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { drawConf(false); return; }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { draw(false); return; }
     new IntersectionObserver((es) => { const vis = es[0].isIntersecting; if (vis && !running) { running = true; requestAnimationFrame(frame); } else if (!vis) running = false; }).observe(hero);
     document.addEventListener("visibilitychange", () => { if (document.hidden) running = false; else if (!running) { running = true; requestAnimationFrame(frame); } });
     requestAnimationFrame(frame);
   }
+
+  /* ---------- hero showcase tilt (mouse only) ---------- */
+  (function tilt() {
+    const st = $("heroStage");
+    if (!st || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(hover: hover)").matches) return;
+    st.addEventListener("pointermove", (e) => {
+      const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      st.style.setProperty("--ry", (x * 10).toFixed(2) + "deg"); st.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg");
+    });
+    st.addEventListener("pointerleave", () => { st.style.setProperty("--ry", "0deg"); st.style.setProperty("--rx", "0deg"); });
+  })();
+
+  /* ---------- pages (Home, Models, Services, Locations, FAQ, Contact, model details) ---------- */
+  const PAGES = {
+    models:    { ids: ["models"], crumb: "Models", eyebrow: "The Ola lineup", title: "Ola scooters & motorcycles", sub: "Tap any model to see its variants, range, top speed and today's price at Novelty Ola." },
+    services:  { ids: ["services", "savings"], crumb: "Services", eyebrow: "Under one roof", title: "Sales, service & everything in between", sub: "Test rides, finance, exchange, delivery and after-sales service, all handled by the Novelty Ola team." },
+    locations: { ids: ["outlets"], crumb: "Locations", eyebrow: "Across Punjab", title: "", sub: "Find your nearest Novelty Ola outlet, call us or get directions." },
+    faq:       { ids: ["faq"], crumb: "FAQ", eyebrow: "Good to know", title: "Your questions, answered", sub: "Charging, running costs, finance and more." },
+    contact:   { ids: [], crumb: "Contact", eyebrow: "We're here to help", title: "Talk to Novelty Ola", sub: "Book a test ride, ask for today's price or schedule a service." }
+  };
+  const allSections = () => [...document.querySelectorAll("main > section, main > .ribbon")];
+  const specFor = (m, v) => (C.specs || {})[modelKey(m.name) + "|" + (v.kwh || "")] || {};
+  const rupees = (n) => "₹" + Number(n).toLocaleString("en-IN");
+  let lastView = "";
+  function showOnly(ids) { allSections().forEach((el) => { el.hidden = !ids.includes(el.id); }); }
+  function route(soft) {
+    const h = location.hash || "";
+    const m = h.match(/^#\/([\w-]*)(?:\/([\w-]+))?/);
+    if (!m) {
+      if (h && h !== "#top" && lastView && lastView !== "home") {     // plain anchor such as #contact
+        const t = document.querySelector(h);
+        if (t && !t.hidden) return;
+      }
+      if (!soft || lastView !== "home") setView("home");
+      if (h && h !== "#top") { const t = document.querySelector(h); if (t) t.scrollIntoView(); }
+      return;
+    }
+    const page = m[1] || "home";
+    if (page === "model") { if (!renderModelPage(m[2])) { location.hash = "#/models"; return; } setView("model:" + m[2], soft); return; }
+    if (!PAGES[page]) { setView("home"); return; }
+    setView(page, soft);
+  }
+  function setView(v, soft) {
+    const page = v.split(":")[0];
+    document.body.dataset.view = page;
+    if (page === "home") {
+      allSections().forEach((el) => { el.hidden = el.id === "pageHead" || el.id === "modelPage"; });
+    } else if (page === "model") {
+      showOnly(["modelPage", "contact"]);
+    } else {
+      const P = PAGES[page];
+      showOnly(["pageHead", ...P.ids, "contact"]);
+      $("phCrumb").textContent = P.crumb; $("phEyebrow").textContent = P.eyebrow; $("phSub").textContent = P.sub;
+      $("phTitle").textContent = P.title || `${C.settings.business.outlets_count || 17} outlets in ${C.settings.business.cities_count || 11} cities`;
+    }
+    document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === (page === "model" ? "models" : page)));
+    if (!soft && v !== lastView) window.scrollTo(0, 0);
+    lastView = v;
+  }
+  function renderModelPage(slug) {
+    const m = C.models.find((x) => slugOf(x.name) === slug);
+    if (!m) return false;
+    const key = modelKey(m.name), vars = ((C.variants || {})[key] || []).slice().sort((a, b) => (a.price || 9e9) - (b.price || 9e9));
+    $("mpCrumb").textContent = "Ola " + m.name;
+    $("mpType").textContent = (m.type === "bike" ? "Electric motorcycle" : "Electric scooter") + (m.is_gen3 ? " · 3rd Gen" : "");
+    $("mpName").innerHTML = `Ola <span>${esc(m.name)}</span>`;
+    $("mpTag").textContent = m.tagline || "";
+    $("mpImg").innerHTML = m.image_url ? `<img class="photo" src="${esc(m.image_url)}" data-fb="${esc(m.fallback_url || "")}" alt="Ola ${esc(m.name)}">` : "";
+    $("mpPrice").innerHTML = m.price
+      ? `<span class="k">Starting at</span><b>₹${esc(m.price)}</b><span class="k">ex-showroom${m.emi ? ` · or ₹${esc(m.emi)}/month` : ""}</span>`
+      : `<span class="k">Price</span><b>On request</b>`;
+    const best = vars.reduce((acc, v) => { const sp = specFor(m, v); return { range: sp.range || acc.range, speed: sp.speed || acc.speed, power: sp.power || acc.power }; }, {});
+    const bats = vars.filter((v) => v.kwh).map((v) => v.kwh + " kWh");
+    const keys = [
+      best.range && ["Range up to", best.range],
+      best.speed && ["Top speed up to", best.speed],
+      best.power && ["Peak power", best.power],
+      bats.length && ["Battery options", bats.join(" · ")]
+    ].filter(Boolean);
+    $("mpKeys").innerHTML = keys.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("");
+    $("mpKeys").hidden = !keys.length;
+    $("mpVarTitle").textContent = vars.length > 1 ? `${vars.length} variants of the Ola ${m.name}.` : `Ola ${m.name} variant.`;
+    const ROWS = [["range", "Range (IDC)"], ["speed", "Top speed"], ["power", "Peak power"], ["accel", "0–40 km/h"], ["charge", "Charging 0–80%"]];
+    $("mpVars").innerHTML = vars.length ? vars.map((v, i) => {
+      const sp = specFor(m, v);
+      const rows = ROWS.filter(([k]) => sp[k]).map(([k, l]) => `<div><dt>${l}</dt><dd>${esc(sp[k])}</dd></div>`).join("");
+      return `<article class="vc${i === 0 ? " first" : ""}">
+        <p class="vbat">${v.kwh ? `<span class="bolt" aria-hidden="true">⚡</span>${esc(String(v.kwh))} kWh battery` : esc(v.label || "Standard")}</p>
+        <h3>Ola ${esc(m.name)} <span>${esc(v.label || "")}</span></h3>
+        <p class="vprice">${v.price ? `${rupees(v.price)}<small>ex-showroom</small>` : `Price on request<small>Ask us for today's price</small>`}</p>
+        ${rows ? `<dl class="vspec">${rows}</dl>` : `<p class="vnone">Ask our team for full specifications of this variant.</p>`}
+        <button class="btn btn-ola" type="button" data-vbook="${esc(m.name)}">Book this variant</button>
+      </article>`;
+    }).join("") : `<p class="fine">Ask us about the variants and today's price of the Ola ${esc(m.name)}.</p>`;
+    $("mpOthers").innerHTML = C.models.filter((x) => x !== m).map((x) => `
+      <a class="mo" href="#/model/${slugOf(x.name)}"><span class="mo-pic">${x.image_url ? `<img src="${esc(x.image_url)}" data-fb="${esc(x.fallback_url || "")}" alt="" loading="lazy">` : ""}</span><span class="mo-t"><b>Ola ${esc(x.name)}</b><small>${x.price ? "From ₹" + esc(x.price) : "Price on request"}</small></span></a>`).join("");
+    $("mpBook").onclick = () => openEnquiry(m.name);
+    $("mpRide").onclick = () => enquire({ interest: "Book a test ride", model: m.name });
+    return true;
+  }
+  addEventListener("hashchange", () => route());
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-vbook]"); if (b) openEnquiry(b.dataset.vbook);
+  });
 
   /* ---------- live prices from the OLA Master Sheet (Price List, column E) ---------- */
   const modelKey = (n) => String(n || "").toLowerCase().replace(/^ola\s+/, "").replace(/\s*plus\b/g, "+").replace(/\s+/g, " ").trim();
@@ -420,13 +530,18 @@
         const v = Number(prices[modelKey(m.name)]);
         if (v > 0) { m.price = v.toLocaleString("en-IN"); changed = true; }
       });
-      if (changed) { renderModels(); renderHero(); }
+      if (data && data.variants) {
+        Object.keys(data.variants).forEach((k) => { if (Array.isArray(data.variants[k]) && data.variants[k].length) C.variants[k] = data.variants[k]; });
+        changed = true;
+      }
+      if (changed) { renderModels(); renderHero(); route(true); }
     } catch (e) { /* keep the prices already on the page */ }
   }
 
   /* ---------- start ---------- */
   wire();
   renderAll();
+  route();
   fireworks();
   let seen = false; try { seen = sessionStorage.getItem("nolaPopup") === "1"; } catch (e) {}
   const started = Date.now();

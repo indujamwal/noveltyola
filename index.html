@@ -15,9 +15,9 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Novelty Ola home"><span class="n">NOVELTY</span><span class="o">OLA</span></a>
+    <a class="logo" href="#/" aria-label="Novelty Ola home"><span class="n">NOVELTY</span><span class="o">OLA</span></a>
     <nav class="nav" aria-label="Main">
-      <a href="#models">Models</a><a href="#services">Services</a><a href="#outlets">Outlets</a><a href="#faq">FAQ</a>
+      <a href="#/" data-nav="home">Home</a><a href="#/models" data-nav="models">Models</a><a href="#/services" data-nav="services">Services</a><a href="#/locations" data-nav="locations">Locations</a><a href="#/faq" data-nav="faq">FAQ</a><a href="#/contact" data-nav="contact">Contact</a>
     </nav>
     <div class="hdr-cta">
       <a class="btn btn-ola" href="#contact" data-interest="Book a test ride">Book a Test Ride</a>
@@ -25,42 +25,45 @@
     </div>
   </div>
   <div class="wrap mnav" id="mnav" hidden>
-    <a href="#models">Models</a><a href="#services">Services</a><a href="#savings">Savings</a><a href="#outlets">Outlets</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+    <a href="#/" data-nav="home">Home</a><a href="#/models" data-nav="models">Models</a><a href="#/services" data-nav="services">Services</a><a href="#/locations" data-nav="locations">Locations</a><a href="#/faq" data-nav="faq">FAQ</a><a href="#/contact" data-nav="contact">Contact</a>
   </div>
 </header>
 
 <main>
-<section class="hero ny" id="top">
+<section class="hero ny hx" id="top">
+  <div class="hx-sky" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="hz"></i></div>
   <canvas id="fw" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-grid">
-      <div>
-        <p class="eyebrow" data-t="hero.badge">New Year 2027 Celebrations</p>
-        <h1 class="nyh">
-          <span class="h-pre" data-t="hero.pre_title">Ride into 2027 with</span>
+      <div class="hx-copy">
+        <p class="hx-badge"><span class="dot" aria-hidden="true"></span><span data-t="hero.badge">Authorised Ola Electric Dealer</span></p>
+        <h1 class="hx-h">
+          <span class="h-pre" data-t="hero.pre_title">Go electric with</span>
           <span class="wm" aria-label="Novelty Ola"><span class="w1" data-t="hero.brand_1">NOVELTY</span> <span class="w2" data-t="hero.brand_2">OLA</span></span>
         </h1>
         <p class="bsub" data-t="hero.sub_line">Punjab's Ola Electric dealer · 17 outlets · 11 cities</p>
-        <p class="lead" data-t="hero.lead">Your new Ola is waiting at Novelty Ola. Walk into your nearest outlet for New Year offers, easy EMI, a fair exchange on your old two-wheeler and a free test ride, with service handled by our own team after you ride home.</p>
-        <ul class="trust" id="trust"></ul>
+        <p class="lead" data-t="hero.lead">Your new Ola is waiting at Novelty Ola. Walk into your nearest outlet for the best offers, easy EMI, a fair exchange on your old two-wheeler and a free test ride, with service handled by our own team after you ride home.</p>
         <div class="ctas">
-          <button class="btn btn-gold" type="button" id="nyOffer" data-t="hero.cta_primary">Get New Year Offer →</button>
-          <a class="btn btn-ghost" href="#outlets" data-t="hero.cta_secondary">Find your Novelty Ola outlet</a>
+          <button class="btn btn-gold" type="button" id="nyOffer" data-t="hero.cta_primary">Get Best Offer →</button>
+          <a class="btn btn-ghost" href="#/locations" data-t="hero.cta_secondary">Find your Novelty Ola outlet</a>
         </div>
-        <div class="cd" id="cd" aria-live="off">
-          <span class="cl" id="cdLabel" data-t="hero.countdown_label">Countdown to 2027</span>
+        <ul class="trust" id="trust"></ul>
+        <div class="cd" id="cd" aria-live="off" hidden>
+          <span class="cl" id="cdLabel" data-t="hero.countdown_label"></span>
           <div><b id="cdD">00</b><small>Days</small></div>
           <div><b id="cdH">00</b><small>Hours</small></div>
           <div><b id="cdM">00</b><small>Min</small></div>
           <div><b id="cdS">00</b><small>Sec</small></div>
         </div>
       </div>
-      <div class="hero-art">
-        <span class="year" aria-hidden="true" data-t="hero.big_text">2027</span>
-        <div class="stage" id="heroArt"></div>
-        <div class="tagcard"><b data-t="hero.tag_title">New Year deliveries</b><span data-t="hero.tag_sub">Book now at Novelty Ola</span></div>
+      <div class="hero-art" id="heroStage">
+        <div class="hx-show">
+          <div class="hx-halo" aria-hidden="true"></div>
+          <div class="stage" id="heroArt"></div>
+          <div class="tagcard"><b data-t="hero.tag_title">Free test ride</b><span data-t="hero.tag_sub">At all 17 Novelty Ola outlets</span></div>
+          <p class="nowshow" id="nowshow"></p>
+        </div>
         <div class="thumbs" id="thumbs" role="group" aria-label="Choose a model"></div>
-        <p class="nowshow" id="nowshow"></p>
       </div>
     </div>
     <dl class="stats">
@@ -68,6 +71,52 @@
       <div><dt hidden>Models</dt><dd class="v" id="statModels">7</dd><dd class="l">Scooters &amp; motorcycles</dd></div>
       <div><dt hidden>Service</dt><dd class="v">Sales</dd><dd class="l">&amp; after-sales service</dd></div>
     </dl>
+  </div>
+  <a class="hx-scroll" href="#/models" aria-label="See all models"><span></span></a>
+</section>
+
+<section class="phead" id="pageHead" hidden>
+  <div class="hx-sky" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="hz"></i></div>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="#/">Home</a><span aria-hidden="true">/</span><span id="phCrumb"></span></nav>
+    <p class="hx-badge"><span class="dot" aria-hidden="true"></span><span id="phEyebrow"></span></p>
+    <h1 id="phTitle"></h1>
+    <p class="phsub" id="phSub"></p>
+  </div>
+</section>
+
+<section class="mp" id="modelPage" hidden>
+  <div class="mp-hero">
+    <div class="hx-sky" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="hz"></i></div>
+    <div class="wrap">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="#/">Home</a><span aria-hidden="true">/</span><a href="#/models">Models</a><span aria-hidden="true">/</span><span id="mpCrumb"></span></nav>
+      <div class="mp-grid">
+        <div class="mp-art">
+          <div class="hx-halo" aria-hidden="true"></div>
+          <div class="stage" id="mpImg"></div>
+        </div>
+        <div class="mp-info">
+          <p class="hx-badge"><span class="dot" aria-hidden="true"></span><span id="mpType"></span></p>
+          <h1 id="mpName"></h1>
+          <p class="mp-tag" id="mpTag"></p>
+          <div class="mp-price" id="mpPrice"></div>
+          <ul class="mp-keys" id="mpKeys"></ul>
+          <div class="ctas">
+            <button class="btn btn-gold" type="button" id="mpBook">Book Now →</button>
+            <button class="btn btn-ghost" type="button" id="mpRide">Book a free test ride</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap mp-body">
+    <div class="sec-head"><div><p class="eyebrow">Variants &amp; prices</p><h2 class="display-l" id="mpVarTitle">Choose your variant.</h2></div></div>
+    <div class="mp-vars" id="mpVars"></div>
+    <p class="fine">Prices are effective ex-showroom from the Novelty Ola price list. Range (IDC), top speed and other specifications are as published by Ola Electric. Prices, offers and specifications can change, so please confirm at your outlet.</p>
+    <div class="mp-more">
+      <h3>Explore other models</h3>
+      <div class="mp-others" id="mpOthers"></div>
+    </div>
   </div>
 </section>
 
@@ -156,7 +205,7 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="eyebrow">Our outlets</p>
+        <p class="eyebrow">Our locations</p>
         <h2 class="display-l"><span data-t="business.outlets_count">17</span> outlets in <span data-t="business.cities_count">11</span> cities across Punjab.</h2>
       </div>
     </div>
@@ -325,11 +374,11 @@
   <div class="wrap">
     <div class="fgrid">
       <div>
-        <a class="logo" href="#top"><span class="n">NOVELTY</span><span class="o">OLA</span></a>
+        <a class="logo" href="#/"><span class="n">NOVELTY</span><span class="o">OLA</span></a>
         <p style="margin-top:14px;max-width:34ch">Authorised Ola Electric dealer. A Novelty Group dealership. www.noveltyola.com</p>
       </div>
       <div class="fcols">
-        <div><h4>Explore</h4><ul><li><a href="#models">Models</a></li><li><a href="#services">Services</a></li><li><a href="#savings">Savings</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+        <div><h4>Explore</h4><ul><li><a href="#/models">Models</a></li><li><a href="#/services">Services</a></li><li><a href="#/locations">Locations</a></li><li><a href="#/faq">FAQ</a></li></ul></div>
         <div><h4>Outlets</h4><ul id="fout"></ul></div>
         <div><h4>Contact</h4><ul><li id="ftel"></li><li data-t="business.hours">10 AM – 7 PM</li><li><a href="#contact">Send an enquiry</a></li><li><a href="#" data-privacy>Privacy Policy</a></li></ul></div>
       </div>
@@ -348,7 +397,7 @@
     <button class="x" type="button" id="enqClose" aria-label="Close">×</button>
     <div id="enqBody">
       <p class="eyebrow">Novelty Ola</p>
-      <h2 id="enqTitle">New Year offers on your new Ola</h2>
+      <h2 id="enqTitle">Get the best offer on your new Ola</h2>
       <p class="sub" id="enqSub">Share your details and our team will call you with the best price, EMI and exchange offer.</p>
       <form id="enqForm" name="popup-enquiry" novalidate>
         <input type="hidden" name="form-name" value="popup-enquiry"><p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>

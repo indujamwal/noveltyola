@@ -6,23 +6,23 @@
 window.NOVELTY_DEFAULTS = {
   settings: {
     hero: {
-      badge: "New Year 2027 Celebrations",
-      pre_title: "Ride into 2027 with",
+      badge: "Authorised Ola Electric Dealer",
+      pre_title: "Go electric with",
       brand_1: "NOVELTY",
       brand_2: "OLA",
       sub_line: "Punjab's Ola Electric dealer · 17 outlets · 11 cities",
-      lead: "Your new Ola is waiting at Novelty Ola. Walk into your nearest outlet for New Year offers, easy EMI, a fair exchange on your old two-wheeler and a free test ride, with service handled by our own team after you ride home.",
+      lead: "Your new Ola is waiting at Novelty Ola. Walk into your nearest outlet for the best offers, easy EMI, a fair exchange on your old two-wheeler and a free test ride, with service handled by our own team after you ride home.",
       trust: ["17 outlets in 11 cities", "Free test ride", "Easy EMI", "Service under one roof"],
-      cta_primary: "Get New Year Offer →",
+      cta_primary: "Get Best Offer →",
       cta_secondary: "Find your Novelty Ola outlet",
-      tag_title: "New Year deliveries",
-      tag_sub: "Book now at Novelty Ola",
-      big_text: "2027",
-      countdown_on: true,
-      countdown_label: "Countdown to 2027",
+      tag_title: "Free test ride",
+      tag_sub: "At all 17 Novelty Ola outlets",
+      big_text: "",
+      countdown_on: false,
+      countdown_label: "",
       countdown_target: "2027-01-01T00:00:00+05:30",
-      countdown_done: "Happy New Year 2027!",
-      popup_title: "New Year offers on your new Ola",
+      countdown_done: "",
+      popup_title: "Get the best offer on your new Ola",
       popup_sub: "Share your details and our team will call you with the best price, EMI and exchange offer.",
       popup_auto_open: true,
       popup_delay_seconds: 2.5,
@@ -65,8 +65,35 @@ window.NOVELTY_DEFAULTS = {
     { title: "Ola S1 – Make Every Ride a Winter Escape", image_url: "/assets/offers/s1-winter-escape.jpg", model: "" },
     { title: "Start the Ola Experience with Zyada", image_url: "/assets/offers/zyada.jpg", model: "S1 Z" }
   ],
+  /* Variants: label, battery (kWh) and effective ex-showroom price (column E of the Price List).
+     The live sheet replaces these automatically once the Google Script is updated. */
+  variants: {
+    "s1 pro+":     [{ label: "4 kWh", kwh: 4, price: 149999 }, { label: "5.2 kWh", kwh: 5.2, price: 179999 }],
+    "s1 pro":      [{ label: "3 kWh", kwh: 3, price: 134999 }, { label: "4 kWh", kwh: 4, price: 148999 }],
+    "s1 x+":       [{ label: "4 kWh", kwh: 4, price: 121999 }, { label: "5.2 kWh", kwh: 5.2, price: 163999 }],
+    "s1 x":        [{ label: "2 kWh", kwh: 2, price: 86999 }, { label: "3 kWh", kwh: 3, price: 102999 }, { label: "4 kWh", kwh: 4, price: 117999 }],
+    "s1 z":        [{ label: "3.1 kWh", kwh: 3.1, price: 79999 }, { label: "5.1 kWh", kwh: 5.1, price: 0 }],
+    "roadster x":  [{ label: "2.5 kWh", kwh: 2.5, price: 95280 }, { label: "3.5 kWh", kwh: 3.5, price: 114999 }, { label: "4.5 kWh", kwh: 4.5, price: 120999 }],
+    "roadster x+": [{ label: "4.5 kWh", kwh: 4.5, price: 123999 }]
+  },
+  /* Specifications as published by Ola Electric (olaelectric.com), by model and battery size */
+  specs: {
+    "s1 pro+|4":     { range: "242 km", speed: "128 km/h", power: "13 kW", accel: "2.3 sec", charge: "4 hrs 50 mins" },
+    "s1 pro+|5.2":   { range: "320 km", speed: "130 km/h", power: "13 kW", accel: "2.1 sec", charge: "4 hrs 30 mins" },
+    "s1 pro|3":      { range: "176 km" },
+    "s1 pro|4":      { range: "242 km", speed: "125 km/h", power: "11 kW", accel: "2.7 sec", charge: "4 hrs 50 mins" },
+    "s1 x+|4":       { range: "242 km", speed: "125 km/h", power: "11 kW" },
+    "s1 x+|5.2":     { range: "320 km", speed: "125 km/h", power: "11 kW" },
+    "s1 x|2":        { range: "108 km", speed: "101 km/h", power: "7 kW" },
+    "s1 x|3":        { range: "176 km", speed: "115 km/h", power: "7 kW" },
+    "s1 x|4":        { range: "242 km", speed: "123 km/h", power: "7 kW" },
+    "s1 z|3.1":      { range: "179 km", speed: "70 km/h", power: "4 kW", accel: "4.6 sec" },
+    "s1 z|5.1":      { range: "301 km", speed: "70 km/h", power: "4 kW", accel: "4.9 sec" },
+    "roadster x|4.5":  { range: "252 km", speed: "118 km/h", power: "7 kW", accel: "3.1 sec", charge: "5.9 hrs" },
+    "roadster x+|4.5": { range: "252 km", speed: "125 km/h", power: "11 kW", accel: "2.7 sec", charge: "5.9 hrs" }
+  },
   outlets: [
-    { city: "Amritsar",   area: "Flagship showroom · Batala Road, Vijay Nagar", phone: "7665004458", is_flagship: true },
+    { city: "Amritsar",   area: "Flagship showroom · Batala Road, Vijay Nagar", address: "Batala Road, Opposite Bank of India, Vijay Nagar, Opposite Pillar No. 20, Amritsar, Punjab 143001", phone: "7665004458", is_flagship: true },
     { city: "Jalandhar",  area: "", phone: "7665004436" },
     { city: "Ludhiana",   area: "", phone: "7665004458" },
     { city: "Batala",     area: "", phone: "7665004458" },
