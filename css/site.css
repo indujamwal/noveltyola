@@ -590,3 +590,51 @@ body[data-view="models"] #models,body[data-view="locations"] #outlets,body[data-
 .vc.first .vbat{padding-right:96px}
 body:not([data-view="home"]) main > section:not(.phead):not(.mp):not(#contact){padding-bottom:64px}
 body:not([data-view="home"]) #contact{padding-top:64px;border-top:1px solid var(--line)}
+
+/* ---- model page v2: battery chips, stat band, about, features, sticky bar ---- */
+.mp-bats{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mp-bats .k{width:100%;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgb(255 255 255 / .6)}
+.mp-bats .chip{padding:8px 14px;border-radius:999px;background:rgb(255 255 255 / .08);border:1px solid rgb(255 255 255 / .18);font-weight:700;font-size:14px;color:#FFE9D6}
+.mp-hero{padding-bottom:clamp(96px,10vw,140px)}
+.mp-stats{position:relative;z-index:2;margin-top:clamp(-84px,-7vw,-60px);display:grid;grid-template-columns:repeat(4,1fr);border-radius:28px;overflow:hidden;background:linear-gradient(100deg,#FF7A3D,#FF4F8B 55%,#B4237A);box-shadow:0 40px 70px -36px rgb(180 35 122 / .75)}
+.mp-stats > div{position:relative;padding:28px 26px;color:#fff}
+.mp-stats > div + div::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:rgb(255 255 255 / .3)}
+.mp-stats b{font-size:clamp(36px,4.4vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.mp-stats small{margin-left:6px;font-size:16px;font-weight:700;opacity:.9}
+.mp-stats span{display:block;margin-top:8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.mp-about{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(32px,5vw,72px);padding-block:clamp(64px,8vw,104px) 8px;align-items:start}
+.mp-about-head{position:sticky;top:100px}
+.mp-about-head h2{margin-top:14px}
+.mp-intro{margin-top:18px;font-size:clamp(17px,1.6vw,20px);line-height:1.6;color:var(--ink)}
+.mp-about-ctas{margin-top:26px}
+.mp-feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ft{position:relative;padding:22px;border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s;animation:hxUp .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 70ms)}
+.ft:hover{transform:translateY(-4px);border-color:#FFB48F;box-shadow:0 28px 46px -30px rgb(180 35 122 / .45)}
+.ft::after{content:"";position:absolute;right:-40px;top:-40px;width:110px;height:110px;border-radius:50%;background:radial-gradient(closest-side,rgb(255 122 61 / .16),transparent);pointer-events:none}
+.fi{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#FF7A3D,#FF4F8B);color:#fff;box-shadow:0 10px 20px -10px rgb(255 79 139 / .8)}
+.fi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ft h3{margin-top:14px;font-family:var(--body);font-size:17px;font-weight:800;letter-spacing:-.01em}
+.ft p{margin-top:6px;font-size:14.5px;color:var(--muted);line-height:1.5}
+.ft:last-child:nth-child(odd){grid-column:1 / -1}
+.mp-bar{display:none}
+@media (max-width:900px){
+  .mp-stats{grid-template-columns:1fr 1fr}
+  .mp-stats > div:nth-child(3)::before{display:none}
+  .mp-stats > div:nth-child(n+3){border-top:1px solid rgb(255 255 255 / .25)}
+  .mp-about{grid-template-columns:1fr}
+  .mp-about-head{position:static}
+  body[data-view="model"] .mp-bar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;border-radius:20px;background:rgb(20 10 30 / .92);backdrop-filter:blur(12px);color:#fff;box-shadow:0 20px 40px -16px rgb(0 0 0 / .6)}
+  .mp-bar b{display:block;font-size:15px}
+  .mp-bar span{font-size:13px;color:#FFC14D;font-weight:700}
+  .mp-bar .btn{width:auto!important;padding:12px 20px}
+  body[data-view="model"] .help{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  body[data-view="model"] footer{padding-bottom:90px}
+}
+@media (max-width:520px){
+  .mp-feats{grid-template-columns:1fr}
+  .mp-stats > div{padding:20px 18px}
+  .mp-stats b{font-size:34px}
+}
+.vc.first .vbat{padding-right:0}
+.vc.first{padding-top:56px}
+.vc.first::before{top:20px;left:26px;right:auto}
