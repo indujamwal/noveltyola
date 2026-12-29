@@ -470,6 +470,34 @@
     if (!soft && v !== lastView) window.scrollTo(0, 0);
     lastView = v;
   }
+  const FICON = {
+    motor: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>',
+    brake: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4a8 8 0 0 1 7 4"/></svg>',
+    display: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    modes: '<svg viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.5"/></svg>',
+    key: '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
+    boot: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+    battery: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M11 9l-2 3h4l-2 3"/></svg>',
+    app: '<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+    colours: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 4 0 5-2a9 9 0 0 0-7-11z"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7" r="1.2"/><circle cx="16" cy="10" r="1.2"/></svg>',
+    cruise: '<svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>',
+    gps: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    ota: '<svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9"/><path d="M12 12v8M9 17l3 3 3-3"/></svg>',
+    park: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>',
+    charge: '<svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>'
+  };
+  function countUp() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll("#mpStats b[data-count]").forEach((el) => {
+      const raw = el.dataset.count, n = parseFloat(raw), dec = (raw.split(".")[1] || "").length, plus = raw.endsWith("+") ? "+" : "";
+      if (isNaN(n)) return;
+      const t0 = performance.now(), dur = 1100;
+      (function step(t) { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = (n * e).toFixed(dec) + (k === 1 ? plus : ""); if (k < 1) requestAnimationFrame(step); })(t0);
+    });
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-scroll]"); if (b) { const t = $(b.dataset.scroll); if (t) t.scrollIntoView({ behavior: "smooth" }); } });
   function renderModelPage(slug) {
     const m = C.models.find((x) => slugOf(x.name) === slug);
     if (!m) return false;
@@ -482,16 +510,19 @@
     $("mpPrice").innerHTML = m.price
       ? `<span class="k">Starting at</span><b>₹${esc(m.price)}</b><span class="k">ex-showroom${m.emi ? ` · or ₹${esc(m.emi)}/month` : ""}</span>`
       : `<span class="k">Price</span><b>On request</b>`;
-    const best = vars.reduce((acc, v) => { const sp = specFor(m, v); return { range: sp.range || acc.range, speed: sp.speed || acc.speed, power: sp.power || acc.power }; }, {});
     const bats = vars.filter((v) => v.kwh).map((v) => v.kwh + " kWh");
-    const keys = [
-      best.range && ["Range up to", best.range],
-      best.speed && ["Top speed up to", best.speed],
-      best.power && ["Peak power", best.power],
-      bats.length && ["Battery options", bats.join(" · ")]
-    ].filter(Boolean);
-    $("mpKeys").innerHTML = keys.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("");
-    $("mpKeys").hidden = !keys.length;
+    $("mpBats").innerHTML = bats.length ? `<span class="k">Battery options</span>${bats.map((b) => `<span class="chip">⚡ ${esc(b)}</span>`).join("")}` : "";
+    const A = (C.about || {})[key] || {};
+    $("mpStats").innerHTML = (A.stats || []).map(([n, u, l]) => `<div><b data-count="${esc(n)}">${esc(n)}</b>${u ? `<small>${esc(u)}</small>` : ""}<span>${esc(l)}</span></div>`).join("");
+    $("mpStats").hidden = !(A.stats || []).length;
+    $("mpAboutTitle").textContent = `About the Ola ${m.name}`;
+    $("mpIntro").textContent = A.intro || m.tagline || "";
+    $("mpFeats").innerHTML = (A.features || []).map(([ic, t, d], i) => `<article class="ft" style="--i:${i}"><span class="fi" aria-hidden="true">${FICON[ic] || FICON.shield}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></article>`).join("");
+    $("mpFeats").hidden = !(A.features || []).length;
+    $("mpBarName").textContent = "Ola " + m.name;
+    $("mpBarPrice").textContent = m.price ? "From ₹" + m.price : "Price on request";
+    $("mpBarBook").onclick = () => openEnquiry(m.name);
+    countUp();
     $("mpVarTitle").textContent = vars.length > 1 ? `${vars.length} variants of the Ola ${m.name}.` : `Ola ${m.name} variant.`;
     const ROWS = [["range", "Range (IDC)"], ["speed", "Top speed"], ["power", "Peak power"], ["accel", "0–40 km/h"], ["charge", "Charging 0–80%"]];
     $("mpVars").innerHTML = vars.length ? vars.map((v, i) => {

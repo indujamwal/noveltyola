@@ -76,6 +76,100 @@ window.NOVELTY_DEFAULTS = {
     "roadster x":  [{ label: "2.5 kWh", kwh: 2.5, price: 95280 }, { label: "3.5 kWh", kwh: 3.5, price: 114999 }, { label: "4.5 kWh", kwh: 4.5, price: 120999 }],
     "roadster x+": [{ label: "4.5 kWh", kwh: 4.5, price: 123999 }]
   },
+  /* About each model: summary and key features, as published by Ola Electric (olaelectric.com) */
+  about: {
+    "s1 pro+": {
+      intro: "Ola's flagship scooter. A 13 kW mid-drive motor takes you from 0 to 40 km/h in as little as 2.1 seconds, with up to 320 km of certified range on the 5.2 kWh battery.",
+      stats: [["320", "km", "Range up to (IDC)"], ["130", "km/h", "Top speed"], ["2.1", "sec", "0–40 km/h"], ["13", "kW", "Peak power"]],
+      features: [
+        ["motor", "Mid-drive IPM motor", "13 kW peak power for instant, smooth pickup."],
+        ["brake", "ABS with dual disc brakes", "Disc brakes at the front and rear, with ABS."],
+        ["display", "7-inch touchscreen", "A large touch-screen instrument cluster."],
+        ["modes", "4 ride modes", "Hyper, Sports, Normal and Eco."],
+        ["key", "Digital key", "Keyless start, no physical key needed."],
+        ["boot", "34 L boot space", "Room for a helmet and your daily bag."],
+        ["shield", "Warranty", "3 years / 40,000 km, extendable to 8 years / 70,000 km."]
+      ]
+    },
+    "s1 pro": {
+      intro: "Pure power and peak performance. An 11 kW mid-drive motor, up to 242 km of certified range and 125 km/h top speed, with the premium S1 Pro features.",
+      stats: [["242", "km", "Range up to (IDC)"], ["125", "km/h", "Top speed"], ["2.7", "sec", "0–40 km/h"], ["11", "kW", "Peak power"]],
+      features: [
+        ["motor", "Mid-drive IPM motor", "11 kW peak power."],
+        ["brake", "Disc brakes front & rear", "With combined braking (CBS)."],
+        ["display", "7-inch touchscreen", "A large touch-screen instrument cluster."],
+        ["modes", "4 ride modes", "Hyper, Sports, Normal and Eco."],
+        ["key", "Digital key", "Keyless start."],
+        ["boot", "34 L boot space", "Room for a helmet and your daily bag."],
+        ["shield", "Warranty", "3 years / 40,000 km, extendable to 8 years / 70,000 km."]
+      ]
+    },
+    "s1 x+": {
+      intro: "The scooter for every Indian, with more power. An 11 kW motor, 125 km/h top speed and up to 320 km of certified range with the 5.2 kWh 4680 Bharat Cell battery.",
+      stats: [["320", "km", "Range up to (IDC)"], ["125", "km/h", "Top speed"], ["11", "kW", "Peak power"], ["5.2", "kWh", "Biggest battery"]],
+      features: [
+        ["battery", "4680 Bharat Cell", "Ola's own cell in the 5.2 kWh battery."],
+        ["motor", "Mid-drive motor", "11 kW peak, with integrated MCU and chain drive."],
+        ["brake", "Brake-by-wire", "Front disc brake with patented brake-by-wire sensors."],
+        ["display", "4.3-inch colour display", "Clear colour LCD instrument cluster."],
+        ["app", "MoveOS 5", "Emergency SOS, Smart Park, smartwatch app and more."],
+        ["colours", "10 colours", "Glossy and matte finishes."],
+        ["shield", "Warranty", "Scooter warranty of 3 years / 40,000 km."]
+      ]
+    },
+    "s1 x": {
+      intro: "Upgrade to electric with style. Choose from 2, 3 or 4 kWh batteries for up to 242 km of certified range, with a 7 kW mid-drive motor and up to 123 km/h top speed.",
+      stats: [["242", "km", "Range up to (IDC)"], ["123", "km/h", "Top speed"], ["7", "kW", "Peak power"], ["3", "", "Battery choices"]],
+      features: [
+        ["battery", "3 battery sizes", "2 kWh, 3 kWh or 4 kWh to match how far you ride."],
+        ["motor", "Mid-drive motor", "7 kW peak, with integrated MCU and chain drive."],
+        ["brake", "Front disc with CBS", "Combined braking for confident stops."],
+        ["display", "4.3-inch colour display", "Clear colour LCD instrument cluster."],
+        ["app", "MoveOS 5", "Emergency SOS, Smart Park, smartwatch app and more."],
+        ["colours", "10 colours", "Glossy and matte finishes."],
+        ["shield", "Warranty", "Scooter warranty of 3 years / 40,000 km."]
+      ]
+    },
+    "s1 z": {
+      intro: "Zyada in every aspect. Powered by Ola's LFP Bharat Cell made in India, with up to 301 km of certified range on the 5.1 kWh battery and the smart features of MoveOS 5.",
+      stats: [["301", "km", "Range up to (IDC)"], ["70", "km/h", "Top speed"], ["4", "kW", "Peak power"], ["15+", "yrs", "Battery life (claimed)"]],
+      features: [
+        ["battery", "LFP Bharat Cell", "Made at Ola's Gigafactory in India; works from -30°C to +70°C."],
+        ["motor", "Mid-drive IPM motor", "4 kW peak, with aluminium winding."],
+        ["cruise", "Cruise control", "Hold your speed on open roads."],
+        ["gps", "Live location & fencing", "Live GPS location, geo-fencing and time-fencing."],
+        ["ota", "OTA updates", "New features arrive over the air."],
+        ["park", "Easy Park & predictive maintenance", "Smart helpers from MoveOS 5."],
+        ["shield", "Warranty", "3 years / 40,000 km, extendable to 8 years / 70,000 km."]
+      ]
+    },
+    "roadster x": {
+      intro: "Electric motorcycling made easy. A 7 kW mid-drive motor, 118 km/h top speed and up to 252 km of certified range, with brake-by-wire and smart app features.",
+      stats: [["252", "km", "Range up to (IDC)"], ["118", "km/h", "Top speed"], ["3.1", "sec", "0–40 km/h"], ["7", "kW", "Peak power"]],
+      features: [
+        ["motor", "Mid-drive motor", "7 kW peak, with ram-air cooling."],
+        ["brake", "Brake-by-wire with regen", "Regenerative braking puts energy back in the battery."],
+        ["modes", "3 ride modes", "Sport, Normal and Eco."],
+        ["cruise", "One-touch cruise control", "Plus built-in parking assist."],
+        ["gps", "Geo & time-fencing", "Control where and when your bike can be used, from the app."],
+        ["charge", "Removable charger", "Plugs into a regular 5A socket at home."],
+        ["shield", "Battery warranty", "3 years / 50,000 km."]
+      ]
+    },
+    "roadster x+": {
+      intro: "More power, more range. An 11 kW mid-drive motor, 125 km/h top speed and 0–40 km/h in 2.7 seconds, with a front disc brake and brake-by-wire.",
+      stats: [["252", "km", "Range (IDC), 4.5 kWh"], ["125", "km/h", "Top speed"], ["2.7", "sec", "0–40 km/h"], ["11", "kW", "Peak power"]],
+      features: [
+        ["motor", "Mid-drive motor", "11 kW peak, with ram-air cooling."],
+        ["brake", "Front disc + brake-by-wire", "With regenerative braking."],
+        ["modes", "3 ride modes", "Sport, Normal and Eco."],
+        ["cruise", "One-touch cruise control", "Plus built-in parking assist."],
+        ["ota", "OTA upgrades", "Updates over the air, no service visit needed."],
+        ["gps", "Geo & time-fencing", "Plus vacation mode to protect battery health."],
+        ["shield", "Battery warranty", "3 years / 50,000 km."]
+      ]
+    }
+  },
   /* Specifications as published by Ola Electric (olaelectric.com), by model and battery size */
   specs: {
     "s1 pro+|4":     { range: "242 km", speed: "128 km/h", power: "13 kW", accel: "2.3 sec", charge: "4 hrs 50 mins" },
