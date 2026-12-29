@@ -51,13 +51,13 @@ window.NOVELTY_DEFAULTS = {
     }
   },
   models: [
-    { name: "S1 Pro+",     type: "scooter", is_gen3: true,  tagline: "Our most powerful scooter yet",      emi: "2,870", price: "1,49,999", image_url: "/assets/models/s1-pro-plus.jpg",     show_in_hero: true },
-    { name: "S1 Pro",      type: "scooter", is_gen3: true,  tagline: "Pure Power. Peak Performance",       emi: "2,237", price: "1,30,999", image_url: "/assets/models/s1-pro.jpg",          show_in_hero: true },
-    { name: "S1 X+",       type: "scooter", is_gen3: true,  tagline: "Scooter for every Indian",           emi: "1,831", price: "1,21,999", image_url: "/assets/models/s1-x-plus.jpg",       show_in_hero: true },
-    { name: "S1 X",        type: "scooter", is_gen3: true,  tagline: "Upgrade to electric with style",     emi: "1,584", price: "79,999",   image_url: "/assets/models/s1-x.jpg",            show_in_hero: true },
-    { name: "S1 Z",        type: "scooter", is_gen3: false, tagline: "Zyada in every aspect",              emi: "",      price: "79,999",   image_url: "/assets/models/s1-z.jpg",            show_in_hero: true },
-    { name: "Roadster X",  type: "bike",    is_gen3: false, tagline: "Upgrade to electric with style",     emi: "",      price: "95,280",   image_url: "/assets/models/roadster-x.jpg",      show_in_hero: true },
-    { name: "Roadster X+", type: "bike",    is_gen3: false, tagline: "India's ultimate electric upgrade",  emi: "",      price: "1,23,999", image_url: "/assets/models/roadster-x-plus.jpg", show_in_hero: false }
+    { name: "S1 Pro+",     type: "scooter", is_gen3: true,  tagline: "Our most powerful scooter yet",      emi: "2,870", price: "1,49,999", image_url: "https://cdn.olaelectric.com/sites/evdp/pages/gen3/s1_pro_plus_scooter_image.webp", fallback_url: "/assets/models/s1-pro-plus.jpg",     show_in_hero: true },
+    { name: "S1 Pro",      type: "scooter", is_gen3: true,  tagline: "Pure Power. Peak Performance",       emi: "2,237", price: "1,34,999", image_url: "https://cdn.olaelectric.com/sites/evdp/pages/gen3/s1_pro_normal_scooter_image.webp", fallback_url: "/assets/models/s1-pro.jpg",          show_in_hero: true },
+    { name: "S1 X+",       type: "scooter", is_gen3: true,  tagline: "Scooter for every Indian",           emi: "1,831", price: "1,21,999", image_url: "https://cdn.olaelectric.com/sites/evdp/pages/gen3/s1_x_plus_gen3_product_web_image_v2.webp", fallback_url: "/assets/models/s1-x-plus.jpg",       show_in_hero: true },
+    { name: "S1 X",        type: "scooter", is_gen3: true,  tagline: "Upgrade to electric with style",     emi: "1,584", price: "86,999",   image_url: "https://cdn.olaelectric.com/sites/evdp/pages/gen3/s1_x_gen3_product_web_image_v2.webp", fallback_url: "/assets/models/s1-x.jpg",            show_in_hero: true },
+    { name: "S1 Z",        type: "scooter", is_gen3: false, tagline: "Zyada in every aspect",              emi: "",      price: "79,999",   image_url: "https://cdn.olaelectric.com/sites/evdp/pages/s1z/s1_z_product_scooter_image_03_v3.webp", fallback_url: "/assets/models/s1-z.jpg",            show_in_hero: true },
+    { name: "Roadster X",  type: "bike",    is_gen3: false, tagline: "Upgrade to electric with style",     emi: "",      price: "95,280",   image_url: "https://cdn.olaelectric.com/sites/evdp/pages/roadster-x/blue_theme/mrx_product_image_01.webp", fallback_url: "/assets/models/roadster-x.jpg",      show_in_hero: true },
+    { name: "Roadster X+", type: "bike",    is_gen3: false, tagline: "India's ultimate electric upgrade",  emi: "",      price: "1,23,999", image_url: "https://cdn.olaelectric.com/sites/evdp/pages/roadster-x/blue_theme/mrx_product_image_02.webp", fallback_url: "/assets/models/roadster-x-plus.jpg", show_in_hero: false }
   ],
   offers: [
     { title: "Ola S1 X – Ride Electric This Winter", image_url: "/assets/offers/winter-s1x.jpg", model: "S1 X" },

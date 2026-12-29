@@ -17,7 +17,7 @@
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Novelty Ola home"><span class="n">NOVELTY</span><span class="o">OLA</span></a>
     <nav class="nav" aria-label="Main">
-      <a href="#offers">Offers</a><a href="#models">Models</a><a href="#services">Services</a><a href="#outlets">Outlets</a><a href="#faq">FAQ</a>
+      <a href="#models">Models</a><a href="#services">Services</a><a href="#outlets">Outlets</a><a href="#faq">FAQ</a>
     </nav>
     <div class="hdr-cta">
       <a class="btn btn-ola" href="#contact" data-interest="Book a test ride">Book a Test Ride</a>
@@ -25,7 +25,7 @@
     </div>
   </div>
   <div class="wrap mnav" id="mnav" hidden>
-    <a href="#offers">Offers</a><a href="#models">Models</a><a href="#services">Services</a><a href="#savings">Savings</a><a href="#outlets">Outlets</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+    <a href="#models">Models</a><a href="#services">Services</a><a href="#savings">Savings</a><a href="#outlets">Outlets</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
   </div>
 </header>
 
@@ -75,22 +75,6 @@
   <div class="ribbon-track" id="ribbon"></div>
 </div>
 
-<section id="offers" class="offers" aria-labelledby="offersTitle">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Latest offers</p>
-        <h2 class="display-l" id="offersTitle">This month at Novelty Ola.</h2>
-      </div>
-      <div class="of-nav">
-        <button type="button" class="of-arrow" id="ofPrev" aria-label="Previous offer">‹</button>
-        <button type="button" class="of-arrow" id="ofNext" aria-label="Next offer">›</button>
-      </div>
-    </div>
-    <div class="of-track" id="ofTrack" tabindex="0" aria-label="Offer posters"></div>
-    <div class="of-dots" id="ofDots" role="group" aria-label="Choose offer"></div>
-  </div>
-</section>
 
 <section id="about">
   <div class="wrap about">
@@ -205,13 +189,13 @@
     </div>
     <form id="form" name="contact-enquiry" novalidate>
       <input type="hidden" name="form-name" value="contact-enquiry"><p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-      <div class="f"><label for="name">Your name</label><input id="name" name="name" autocomplete="name"><div class="err" id="nameErr"></div></div>
-      <div class="f"><label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile"><div class="err" id="phoneErr"></div></div>
-      <div class="f"><label for="outlet">Nearest outlet</label><select id="outlet" name="outlet"></select></div>
-      <div class="f"><label for="interest">I'm interested in</label><select id="interest" name="interest"><option>Book a test ride</option><option>Price &amp; offers</option><option>Finance / EMI</option><option>Exchange my two-wheeler</option><option>Book a service</option></select></div>
-      <div class="f"><label for="model">Model</label><select id="model" name="model"></select></div>
-      <div class="f"><label for="date">Preferred date</label><input id="date" name="date" type="date"></div>
-      <div class="f full"><label for="msg">Message (optional)</label><textarea id="msg" name="message" rows="3" maxlength="1000" placeholder="Colour preference, exchange vehicle, best time to call…"></textarea></div>
+      <div class="f"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required><div class="err" id="nameErr"></div></div>
+      <div class="f"><label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile" required><div class="err" id="phoneErr"></div></div>
+      <div class="f"><label for="outlet">Nearest outlet</label><select id="outlet" name="outlet" required></select><div class="err" id="outletErr"></div></div>
+      <div class="f"><label for="interest">I'm interested in</label><select id="interest" name="interest" required><option value="">Select an option</option><option>Book a test ride</option><option>Price &amp; offers</option><option>Finance / EMI</option><option>Exchange my two-wheeler</option><option>Book a service</option></select><div class="err" id="interestErr"></div></div>
+      <div class="f"><label for="model">Model</label><select id="model" name="model" required></select><div class="err" id="modelErr"></div></div>
+      <div class="f"><label for="date">Preferred date</label><input id="date" name="date" type="date" required><div class="err" id="dateErr"></div></div>
+      <div class="f full"><label for="msg">Message</label><textarea id="msg" name="message" rows="3" maxlength="1000" placeholder="Colour preference, exchange vehicle, best time to call…" required></textarea><div class="err" id="msgErr"></div></div>
       <div class="full fs"><button class="btn btn-ola" type="submit" id="cSend">Send enquiry</button><p>Our team will call you back. We never share your details.</p></div>
       <div class="ok" id="ok" hidden></div>
     </form>
@@ -247,7 +231,7 @@
           <li>The model you're interested in</li>
           <li>Your location or nearest outlet</li>
         </ul>
-        <p>The offers pop-up also asks for your pincode, so we can connect you to the right outlet. The contact form lets you add a preferred test-ride date and a short message if you wish.</p>
+        <p>The offers pop-up also asks for your pincode, so we can connect you to the right outlet. The contact form also asks for a preferred test-ride date and a short message.</p>
         <p>We also record the date and time of the enquiry and the page it was sent from. If you contact us on WhatsApp or by phone, we receive your number and whatever you choose to tell us.</p>
         <p>We don't ask for payment details, Aadhaar, PAN or other identity documents on this website. If you buy a vehicle or take finance, those documents are collected at the showroom under the terms you sign there.</p>
       </section>
@@ -368,11 +352,11 @@
       <p class="sub" id="enqSub">Share your details and our team will call you with the best price, EMI and exchange offer.</p>
       <form id="enqForm" name="popup-enquiry" novalidate>
         <input type="hidden" name="form-name" value="popup-enquiry"><p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-        <input id="eName" name="name" autocomplete="name" placeholder="Name" aria-label="Name">
-        <div class="ph"><span><i></i>+91</span><input id="ePhone" name="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="Phone Number" aria-label="Phone number"></div>
-        <input id="ePin" name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="Pincode" aria-label="Pincode">
-        <select id="eModel" name="product" aria-label="Product interested in"></select>
-        <select id="eOutlet" name="outlet" aria-label="Nearest outlet"></select>
+        <input id="eName" name="name" autocomplete="name" placeholder="Name" aria-label="Name" required>
+        <div class="ph"><span><i></i>+91</span><input id="ePhone" name="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="Phone Number" aria-label="Phone number" required></div>
+        <input id="ePin" name="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="Pincode" aria-label="Pincode" required>
+        <select id="eModel" name="product" aria-label="Product interested in" required></select>
+        <select id="eOutlet" name="outlet" aria-label="Nearest outlet" required></select>
         <p class="merr" id="eErr" role="alert"></p>
         <button class="btn btn-ola go" type="submit">I am Interested</button>
         <p class="terms">By submitting, you agree to be contacted by Novelty Ola on call and WhatsApp.</p>

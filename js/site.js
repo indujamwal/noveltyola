@@ -53,7 +53,7 @@
   }
 
   const modelArt = (m) => m.image_url
-    ? `<img src="${esc(m.image_url)}" alt="Ola ${esc(m.name)}" loading="lazy">`
+    ? `<img src="${esc(m.image_url)}" data-fb="${esc(m.fallback_url || "")}" alt="Ola ${esc(m.name)}" loading="lazy">`
     : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">${ICONS.testride}</svg>`;
 
   let mfilter = "all";
@@ -79,7 +79,7 @@
     $("statModels").textContent = C.models.length;
     const opts = C.models.map((m) => `<option>${esc(m.name)}</option>`).join("");
     const keepModel = $("model").value;
-    $("model").innerHTML = opts + "<option>Not sure yet</option>";
+    $("model").innerHTML = '<option value="">Select model</option>' + opts + "<option>Not sure yet</option>";
     if (keepModel && [...$("model").options].some((o) => o.value === keepModel)) $("model").value = keepModel;
   }
 
@@ -98,7 +98,7 @@
     $("fout").innerHTML = C.outlets.slice(0, 6).map((o) => `<li>${esc(o.city)}</li>`).join("") + '<li><a href="#outlets">All outlets →</a></li>';
     const uniq = [...new Set(cities)];
     const keep = $("outlet").value;
-    $("outlet").innerHTML = uniq.map((c) => `<option>${esc(c)}</option>`).join("");
+    $("outlet").innerHTML = '<option value="">Select outlet</option>' + uniq.map((c) => `<option>${esc(c)}</option>`).join("");
     if (keep && uniq.includes(keep)) $("outlet").value = keep;
   }
 
@@ -120,8 +120,8 @@
     if (!heroList.length) heroList = C.models.filter((m) => m.image_url).slice(0, 1);
     heroIdx = 0;
     const first = heroList[0];
-    $("heroArt").innerHTML = first ? `<img class="photo" id="heroImg" src="${esc(first.image_url)}" alt="Ola ${esc(first.name)}" fetchpriority="high">` : "";
-    $("thumbs").innerHTML = heroList.length > 1 ? heroList.map((m, i) => `<button type="button" data-h="${i}" aria-pressed="${i === 0}" aria-label="Show Ola ${esc(m.name)}"><img src="${esc(m.image_url)}" alt=""></button>`).join("") : "";
+    $("heroArt").innerHTML = first ? `<img class="photo" id="heroImg" src="${esc(first.image_url)}" data-fb="${esc(first.fallback_url || "")}" alt="Ola ${esc(first.name)}" fetchpriority="high">` : "";
+    $("thumbs").innerHTML = heroList.length > 1 ? heroList.map((m, i) => `<button type="button" data-h="${i}" aria-pressed="${i === 0}" aria-label="Show Ola ${esc(m.name)}"><img src="${esc(m.image_url)}" data-fb="${esc(m.fallback_url || "")}" alt=""></button>`).join("") : "";
     setNowShow(first);
     heroAuto();
   }
@@ -133,7 +133,7 @@
     if (!m || !img) return;
     heroIdx = i;
     img.style.opacity = 0;
-    setTimeout(() => { img.src = m.image_url; img.alt = "Ola " + m.name; img.style.opacity = 1; }, 200);
+    setTimeout(() => { img.dataset.fb = m.fallback_url || ""; img.src = m.image_url; img.alt = "Ola " + m.name; img.style.opacity = 1; }, 200);
     $("thumbs").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", k === i));
     setNowShow(m);
   }
@@ -156,44 +156,8 @@
     }
   }
 
-  /* offers slider */
-  let ofTimer = null, ofIdx = 0;
-  function renderOffers() {
-    const list = (C.offers || []).filter((o) => o && o.image_url);
-    $("offers").hidden = !list.length;
-    $("ofTrack").innerHTML = list.map((o, i) => `
-      <button type="button" class="of-card" data-of="${i}" aria-label="${esc(o.title || "Offer")} – enquire now">
-        <img src="${esc(o.image_url)}" alt="${esc(o.title || "Novelty Ola offer")}" loading="${i < 3 ? "eager" : "lazy"}" width="1080" height="1080">
-        <span class="of-cta"><span>Enquire about this offer →</span></span>
-      </button>`).join("");
-    $("ofDots").innerHTML = list.length > 1 ? list.map((o, i) => `<button type="button" data-d="${i}" aria-label="Offer ${i + 1}" aria-current="${i === 0}"></button>`).join("") : "";
-    ofIdx = 0; ofAuto();
-  }
-  function ofCards() { return [...$("ofTrack").children]; }
-  function ofGo(i) {
-    const cards = ofCards(); if (!cards.length) return;
-    ofIdx = (i + cards.length) % cards.length;
-    $("ofTrack").scrollTo({ left: cards[ofIdx].offsetLeft - cards[0].offsetLeft, behavior: "smooth" });
-  }
-  function ofSync() {
-    const cards = ofCards(), tr = $("ofTrack"); if (!cards.length) return;
-    const x = tr.scrollLeft; let best = 0, d = Infinity;
-    cards.forEach((c, k) => { const dd = Math.abs(c.offsetLeft - cards[0].offsetLeft - x); if (dd < d) { d = dd; best = k; } });
-    ofIdx = best;
-    $("ofDots").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === best));
-  }
-  function ofAuto() {
-    clearInterval(ofTimer);
-    if (ofCards().length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      ofTimer = setInterval(() => {
-        const tr = $("ofTrack"), atEnd = tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 4;
-        ofGo(atEnd ? 0 : ofIdx + 1);
-      }, 4500);
-    }
-  }
-
   function renderAll() {
-    renderText(); renderContact(); renderModels(); renderOffers(); renderOutlets(); renderServices(); renderFaqs(); renderHero(); renderPopupText(); startCountdown();
+    renderText(); renderContact(); renderModels(); renderOutlets(); renderServices(); renderFaqs(); renderHero(); renderPopupText(); startCountdown();
   }
 
   /* ---------- countdown ---------- */
@@ -228,7 +192,6 @@
       if (st.error || md.error || ou.error || fq.error || sv.error) throw (st.error || md.error || ou.error || fq.error || sv.error);
       (st.data || []).forEach((r) => { if (r && r.key && r.value && typeof r.value === "object") C.settings[r.key] = Object.assign({}, D.settings[r.key] || {}, r.value); });
       C.models = md.data; C.outlets = ou.data; C.faqs = fq.data; C.services = sv.data;
-      try { const of = await q("offers"); if (!of.error && of.data && of.data.length) C.offers = of.data; } catch (e2) {}
       return true;
     } catch (e) {
       console.warn("Using built-in content:", e && e.message ? e.message : e);
@@ -266,19 +229,14 @@
   }
   const waLink = (text) => "https://wa.me/" + digits(C.settings.business.whatsapp) + "?text=" + encodeURIComponent(text);
 
+  /* if an Ola image link stops working, show our own saved photo instead */
+  document.addEventListener("error", (e) => {
+    const i = e.target;
+    if (i && i.tagName === "IMG" && i.dataset.fb && !i.src.endsWith(i.dataset.fb)) i.src = i.dataset.fb;
+  }, true);
+
   /* ---------- static wiring (runs once) ---------- */
   function wire() {
-    $("ofTrack").addEventListener("click", (e) => {
-      const c = e.target.closest("[data-of]"); if (!c) return;
-      const o = (C.offers || []).filter((x) => x && x.image_url)[+c.dataset.of] || {};
-      openEnquiry(o.model || "");
-    });
-    $("ofDots").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (b) { ofGo(+b.dataset.d); ofAuto(); } });
-    $("ofPrev").addEventListener("click", () => { ofGo(ofIdx - 1); ofAuto(); });
-    $("ofNext").addEventListener("click", () => { ofGo(ofIdx + 1); ofAuto(); });
-    let ofScrollT; $("ofTrack").addEventListener("scroll", () => { clearTimeout(ofScrollT); ofScrollT = setTimeout(ofSync, 80); }, { passive: true });
-    ["pointerenter", "focusin", "touchstart"].forEach((ev) => $("ofTrack").addEventListener(ev, () => clearInterval(ofTimer), { passive: true }));
-    ["pointerleave", "focusout"].forEach((ev) => $("ofTrack").addEventListener(ev, ofAuto));
     $("mtabs").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-f]"); if (!b) return;
       mfilter = b.dataset.f;
@@ -318,7 +276,13 @@
       const form = e.target, name = $("name").value.trim(), phone = digits($("phone").value);
       $("nameErr").textContent = name ? "" : "Enter your name.";
       $("phoneErr").textContent = /^[6-9]\d{9}$/.test(phone) ? "" : "Enter a 10-digit mobile number starting with 6–9.";
-      if (!name || $("phoneErr").textContent) return;
+      $("outletErr").textContent = $("outlet").value ? "" : "Choose your nearest outlet.";
+      $("interestErr").textContent = $("interest").value ? "" : "Choose what you're interested in.";
+      $("modelErr").textContent = $("model").value ? "" : "Choose a model.";
+      $("dateErr").textContent = $("date").value ? "" : "Choose a preferred date.";
+      $("msgErr").textContent = $("msg").value.trim() ? "" : "Write a short message.";
+      const firstErr = ["name", "phone", "outlet", "interest", "model", "date", "msg"].find((id) => $(id + "Err").textContent);
+      if (firstErr) { $(firstErr).focus(); return; }
       const btn = $("cSend"), ok = $("ok"); btn.disabled = true; btn.textContent = "Sending…";
       const text = `Enquiry – Novelty Ola\nName: ${name}\nMobile: ${phone}\nOutlet: ${$("outlet").value}\nInterest: ${$("interest").value}\nModel: ${$("model").value}\nDate: ${$("date").value || "Any"}\n${$("msg").value.trim()}`;
       try {
@@ -385,8 +349,9 @@
     else if (!/^[6-9]\d{9}$/.test(phone)) err = "Enter a 10-digit mobile number starting with 6–9.";
     else if (!/^[1-9]\d{5}$/.test(pin)) err = "Enter your 6-digit pincode.";
     else if (!model) err = "Choose the product you're interested in.";
+    else if (!outlet) err = "Choose your nearest outlet.";
     $("eErr").textContent = err; if (err) return;
-    const wa = waLink(`Enquiry – Novelty Ola website\nName: ${name}\nMobile: ${phone}\nPincode: ${pin}\nInterested in: ${model}\nNearest outlet: ${outlet || "Not selected"}`);
+    const wa = waLink(`Enquiry – Novelty Ola website\nName: ${name}\nMobile: ${phone}\nPincode: ${pin}\nInterested in: ${model}\nNearest outlet: ${outlet}`);
     const btn = e.target.querySelector(".go"); btn.disabled = true; btn.textContent = "Sending…";
     try {
       await sendEnquiry(e.target, "Popup");
@@ -441,6 +406,24 @@
     requestAnimationFrame(frame);
   }
 
+  /* ---------- live prices from the OLA Master Sheet (Price List, column E) ---------- */
+  const modelKey = (n) => String(n || "").toLowerCase().replace(/^ola\s+/, "").replace(/\s*plus\b/g, "+").replace(/\s+/g, " ").trim();
+  async function loadPrices() {
+    const url = C.settings.integrations && C.settings.integrations.google_script_url;
+    if (!url) return;
+    try {
+      const res = await fetch(url + (url.includes("?") ? "&" : "?") + "action=prices", { cache: "no-store" });
+      const data = await res.json();
+      const prices = (data && data.prices) || {};
+      let changed = false;
+      C.models.forEach((m) => {
+        const v = Number(prices[modelKey(m.name)]);
+        if (v > 0) { m.price = v.toLocaleString("en-IN"); changed = true; }
+      });
+      if (changed) { renderModels(); renderHero(); }
+    } catch (e) { /* keep the prices already on the page */ }
+  }
+
   /* ---------- start ---------- */
   wire();
   renderAll();
@@ -449,6 +432,7 @@
   const started = Date.now();
   loadRemote().then((ok) => {
     if (ok) renderAll();
+    loadPrices();
     const h = C.settings.hero;
     if (h.popup_auto_open === false) return;
     if (seen) { scheduleReopen(); return; }
